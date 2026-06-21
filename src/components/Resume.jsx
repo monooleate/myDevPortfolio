@@ -1,41 +1,24 @@
-import { useState, useEffect, useRef, useContext } from 'react';
+import { useContext } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFileArrowDown, faGraduationCap, faBriefcase } from '@fortawesome/free-solid-svg-icons';
-import { educationDetailsEng, educationDetailsHun, experienceDetailsEng, experienceDetailsHun, skills } from '../config/personalConfig';
+import {
+  educationDetailsEng,
+  educationDetailsHun,
+  experienceDetailsEng,
+  experienceDetailsHun,
+  competenciesEng,
+  competenciesHun,
+  techStack,
+} from '../config/personalConfig';
 import { FormattedMessage } from 'react-intl';
 import { Context } from "./LanguageWrapper";
-
-const skillTooltips = {
-  "Web Design": "Pixel-perfect layouts since day one",
-  "JavaScript": "My best friend since 2024",
-  "React JS": "Component wizardry in progress",
-  "Tailwind CSS": "Utility-first and loving it",
-  "VBA": "Taming spreadsheets since forever",
-  "MS Automate": "Making robots do the boring stuff",
-};
 
 const Resume = () => {
   const context = useContext(Context);
   const isHu = context.locale.includes('hu');
   const educationDetails = isHu ? educationDetailsHun : educationDetailsEng;
   const experienceDetails = isHu ? experienceDetailsHun : experienceDetailsEng;
-
-  const [inView, setInView] = useState(false);
-  const skillsRef = useRef(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2 }
-    );
-    if (skillsRef.current) observer.observe(skillsRef.current);
-    return () => observer.disconnect();
-  }, []);
+  const competencies = isHu ? competenciesHun : competenciesEng;
 
   return (
     <section id="resume" className="section-padding text-uni-text">
@@ -82,31 +65,31 @@ const Resume = () => {
           </div>
         </div>
 
-        {/* Skills */}
+        {/* Core competencies — high-value, not a framework checklist */}
         <h3 className="text-xl font-bold pt-10 pb-6 flex items-center gap-2">
-          <FormattedMessage id="resumeCompetencies" defaultMessage="Competencies" />
+          <FormattedMessage id="resumeCompetencies" defaultMessage="Core competencies" />
         </h3>
-        <div ref={skillsRef} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {skills.map((skill, index) => (
-            <div
-              key={index}
-              className="glass-card rounded-xl p-4 group cursor-default transition-transform duration-300 hover:scale-[1.02]"
-              title={skillTooltips[skill.name] || ''}
-            >
-              <div className="flex justify-between items-center mb-2">
-                <span className="font-semibold text-sm">{skill.name}</span>
-                <span className="text-uni-palette text-sm font-bold">{skill.percent}%</span>
-              </div>
-              <div className="w-full bg-uni-border/50 rounded-full h-2.5 overflow-hidden">
-                <div
-                  className="bg-gradient-to-r from-blue-500 to-indigo-500 h-2.5 rounded-full transition-all duration-1000 ease-out"
-                  style={{ width: inView ? skill.percent + "%" : "0%" }}
-                />
-              </div>
-              <p className="text-xs text-uni-muted mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                {skillTooltips[skill.name] || ''}
-              </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {competencies.map((c, index) => (
+            <div key={index} className="glass-card rounded-xl p-5 card-hover flex flex-col">
+              <h4 className="font-semibold text-base min-h-[3rem] flex items-center">{c.title}</h4>
+              <p className="text-uni-muted text-sm mt-1 leading-relaxed">{c.desc}</p>
             </div>
+          ))}
+        </div>
+
+        {/* Secondary tech stack */}
+        <h4 className="text-sm font-semibold uppercase tracking-wider text-uni-muted pt-8 pb-3">
+          <FormattedMessage id="techStackLabel" defaultMessage="Also working with" />
+        </h4>
+        <div className="flex flex-wrap gap-2">
+          {techStack.map((tech) => (
+            <span
+              key={tech}
+              className="text-xs font-medium px-3 py-1 rounded-full bg-uni-card text-uni-muted ring-1 ring-uni-border"
+            >
+              {tech}
+            </span>
           ))}
         </div>
 

@@ -1,6 +1,7 @@
 import { useState, useEffect, useContext, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { appliedConfig } from "./config/dataConfig.js";
+import { seoMeta } from "./config/seoContent.js";
 import { Context } from "./components/LanguageWrapper.jsx";
 
 import './MyDevPortfolio.css'
@@ -8,6 +9,7 @@ import AboutMe from './components/AboutMe.jsx'
 import Books from './components/Books.jsx'
 import CertificatesModal from './components/CertificatesModal.jsx'
 import ContactMe from './components/ContactMe.jsx'
+import DomainCredibility from './components/DomainCredibility.jsx'
 import Footer from './components/Footer.jsx'
 import Header from './components/Header.jsx'
 import HireMe from './components/HireMe.jsx'
@@ -58,6 +60,9 @@ export default function MyDevPortfolio() {
       context.setLocale("hu")
       context.setMessages(Magyar)
     }
+    // Keep the runtime <html lang> in sync with the route (react-helmet does
+    // not reliably apply html attributes); the prerendered files already set it.
+    document.documentElement.lang = lang === 'hu' ? 'hu' : 'en';
   }, [lang])
 
   const contentRef = useRef(null);
@@ -88,12 +93,9 @@ export default function MyDevPortfolio() {
   const closeModal = () => setIsOpen(false)
   const openModal = () => setIsOpen(true)
 
-  const seoTitle = lang === 'hu'
-    ? 'Mészáros János | Szoftverfejlesztő Portfólió'
-    : 'János Mészáros | Software Developer Portfolio';
-  const seoDesc = lang === 'hu'
-    ? 'Full-stack fejlesztő portfólió. Fedezd fel projektjeimet, készségeimet és szakmai tapasztalatomat.'
-    : 'Full-stack developer portfolio. Explore projects, skills, and professional experience in web development.';
+  const meta = seoMeta[lang === 'hu' ? 'hu' : 'en'];
+  const seoTitle = meta.title;
+  const seoDesc = meta.description;
 
   return (
     <>
@@ -101,7 +103,7 @@ export default function MyDevPortfolio() {
         title={seoTitle}
         description={seoDesc}
         type='website'
-        keywords={['portfolio', 'developer', 'software', 'full-stack', 'react', 'javascript']}
+        keywords={meta.keywords}
         lang={lang}
       />
       <div id='void' className='min-h-screen bg-uni-bg'>
@@ -112,10 +114,11 @@ export default function MyDevPortfolio() {
             <section id='content' className='bg-uni-fill text-uni-text
             xl:relative xl:inline-block xl:float-left xl:rounded-xl xl:min-w-[400px] xl:top-[10px] xl:left-[-5px] xl:max-w-[1200px] xl:min-h-[250px] xl:h-[75vh] xl:max-h-[580px] xl:overflow-y-auto xl:overflow-x-hidden'>
               <AboutMe />
+              <DomainCredibility />
               <Resume />
-              <Books />
-              <HireMe />
               <Portfolio />
+              <HireMe />
+              <Books />
               <ContactMe />
               <Footer />
               <CertificatesModal isOpen={isOpen} closeModal={closeModal} openModal={openModal} />

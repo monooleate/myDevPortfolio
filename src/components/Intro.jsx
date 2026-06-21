@@ -50,20 +50,25 @@ export default function Intro({ openModal }) {
                         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-full blur-3xl pointer-events-none" />
 
                         {/* Profile Photo */}
-                        <div className="relative mb-6 xl:mb-4">
+                        <div className="relative mb-5 xl:mb-3">
                             <img
                                 src="/profile.webp"
-                                alt="János Mészáros"
-                                className="w-36 h-36 rounded-full object-cover object-top shadow-xl shadow-blue-500/25 ring-4 ring-blue-500/30"
+                                alt="János Mészáros — industrial software and applied-AI engineer"
+                                className="w-28 h-28 xl:w-24 xl:h-24 rounded-full object-cover object-top shadow-xl shadow-blue-500/25 ring-4 ring-blue-500/30"
                             />
                             <div className="absolute bottom-1 right-1 w-6 h-6 bg-green-400 rounded-full border-4 border-slate-900 animate-pulse" />
                         </div>
 
-                        <h1 className="text-uni-textIntro font-bold text-3xl sm:text-4xl tracking-tight">
-                            {introSecDetails.heading1}
+                        <p className="text-uni-palette text-[11px] sm:text-xs font-semibold tracking-widest uppercase mb-3 text-center">
+                            <FormattedMessage id="heroEyebrow" />
+                        </p>
+
+                        <h1 className="text-uni-textIntro font-bold text-xl sm:text-2xl xl:text-[1.7rem] leading-snug tracking-tight text-center text-balance max-w-md">
+                            <FormattedMessage id="heroHeadline" />
                         </h1>
 
-                        <h2 className="text-uni-palette mt-2 pb-4 text-xl xl:text-2xl xl:pb-2 font-medium">
+                        {/* Rotating proof-points (decorative; the H1 + subline carry the real message) */}
+                        <div className="text-uni-palette mt-3 pb-3 text-base xl:text-lg font-medium h-7" aria-hidden="true">
                             <Typewriter
                                 key={context.locale}
                                 options={{
@@ -72,17 +77,25 @@ export default function Intro({ openModal }) {
                                     loop: true,
                                 }}
                             />
-                        </h2>
+                        </div>
 
-                        <p className="text-uni-textIntro/60 text-sm mb-6 max-w-xs text-center">
-                            {introSecDetails.heading2}
+                        <p className="text-uni-textIntro/60 text-xs sm:text-sm mb-6 max-w-sm text-center">
+                            <FormattedMessage id="heroSubline" />
                         </p>
 
-                        <div className="flex flex-wrap gap-3 justify-center mx-auto pb-4">
+                        <div className="flex flex-wrap gap-2.5 justify-center mx-auto pb-4 max-w-sm">
+                            <a
+                                href="#contact"
+                                className="btn-primary cursor-pointer text-sm"
+                            >
+                                <FormattedMessage id="hireMe" defaultMessage="Book a call" />
+                                <FontAwesomeIcon icon={faPaperPlane} />
+                            </a>
+
                             <a
                                 href="/Janos_Meszaros_Resume_27_09_2024_Software.pdf"
                                 download
-                                className="btn-primary cursor-pointer text-sm"
+                                className="btn-secondary cursor-pointer text-sm"
                             >
                                 <FormattedMessage id="introBtnText1" defaultMessage="Download CV" />
                                 <FontAwesomeIcon icon={faFileArrowDown} />
@@ -105,15 +118,6 @@ export default function Intro({ openModal }) {
                             >
                                 GitHub
                                 <FontAwesomeIcon icon={faGithub} />
-                            </a>
-
-                            <a
-                                href="#contact"
-                                className="btn-secondary cursor-pointer text-sm"
-                                aria-label="Contact"
-                            >
-                                <FormattedMessage id="navContact" defaultMessage="Contact" />
-                                <FontAwesomeIcon icon={faPaperPlane} />
                             </a>
                         </div>
 

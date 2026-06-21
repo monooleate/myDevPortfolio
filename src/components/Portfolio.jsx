@@ -21,6 +21,7 @@ import {
     faCalendarCheck,
     faTableCellsLarge,
     faLayerGroup,
+    faClipboardList,
 } from '@fortawesome/free-solid-svg-icons';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { FormattedMessage } from 'react-intl';
@@ -35,42 +36,75 @@ const CATEGORIES = [
 ];
 
 const projects = [
-    /* ---------- SaaS ---------- */
+    /* ---------- SaaS / flagship case studies ---------- */
+    {
+        id: 'operex',
+        category: 'saas',
+        titleKey: 'projOperexTitle',
+        // TODO(jmeszaros): add the live OPEREX URL + domain when public, and any
+        // real metric (deployments / sites / uptime) into projOperexOutcome.
+        href: null,
+        domain: null,
+        techStack: ['On-prem', 'Offline-first', 'SaaS'],
+        icon: faClipboardList,
+        color: 'from-amber-500 to-orange-600',
+        featured: true,
+        caseStudy: true,
+        problemKey: 'projOperexProblem',
+        forWhomKey: 'projOperexForWhom',
+        outcomeKey: 'projOperexOutcome',
+        defensibleKey: 'projOperexDefensible',
+    },
     {
         id: 'cutoptim',
         category: 'saas',
         titleKey: 'projCutoptimTitle',
-        descKey: 'projCutoptimDesc',
         href: 'https://cutoptim.com',
         domain: 'cutoptim.com',
         techStack: ['React', 'Optimization', 'SaaS'],
         icon: faScissors,
         color: 'from-violet-500 to-fuchsia-500',
         featured: true,
+        caseStudy: true,
+        problemKey: 'projCutoptimProblem',
+        forWhomKey: 'projCutoptimForWhom',
+        // TODO(jmeszaros): add real waste-reduction % into projCutoptimOutcome if measured
+        outcomeKey: 'projCutoptimOutcome',
+        defensibleKey: 'projCutoptimDefensible',
     },
     {
         id: 'grabit',
         category: 'saas',
         titleKey: 'projGrabitTitle',
-        descKey: 'projGrabitDesc',
-        href: 'https://grabit.hu',
-        domain: 'grabit.hu',
+        href: 'https://grabtheslot.com',
+        domain: 'grabtheslot.com',
         techStack: ['Booking', 'Calendar', 'SaaS'],
         icon: faCalendarCheck,
         color: 'from-cyan-500 to-blue-500',
         featured: true,
+        caseStudy: true,
+        problemKey: 'projGrabitProblem',
+        forWhomKey: 'projGrabitForWhom',
+        // TODO(jmeszaros): add real metric (active businesses / bookings) into projGrabitOutcome if available
+        outcomeKey: 'projGrabitOutcome',
+        defensibleKey: 'projGrabitDefensible',
     },
     {
         id: 'wondersheets',
         category: 'webapp',
         titleKey: 'projWondersheetsTitle',
-        descKey: 'projWondersheetsDesc',
         href: 'https://wondersheets.eu',
         domain: 'wondersheets.eu',
         techStack: ['Sheets', 'Automation'],
         icon: faTableCellsLarge,
         color: 'from-emerald-500 to-teal-500',
         featured: true,
+        caseStudy: true,
+        problemKey: 'projWondersheetsProblem',
+        forWhomKey: 'projWondersheetsForWhom',
+        // TODO(jmeszaros): add real metric into projWondersheetsOutcome if available
+        outcomeKey: 'projWondersheetsOutcome',
+        defensibleKey: 'projWondersheetsDefensible',
     },
 
     /* ---------- Web Apps ---------- */
@@ -78,13 +112,17 @@ const projects = [
         id: 'seotudas',
         category: 'webapp',
         titleKey: 'business1Title',
-        descKey: 'business1Desc',
         href: 'https://seotudas.hu',
         domain: 'seotudas.hu',
         techStack: ['SEO', 'Content', '16 Tools'],
         icon: faGlobe,
         color: 'from-emerald-500 to-green-600',
         featured: true,
+        caseStudy: true,
+        problemKey: 'projSeotudasProblem',
+        forWhomKey: 'projSeotudasForWhom',
+        outcomeKey: 'projSeotudasOutcome',
+        defensibleKey: 'projSeotudasDefensible',
     },
     {
         id: 'matekmegoldasok',
@@ -240,12 +278,30 @@ const CATEGORY_BADGE_LABEL = {
     lab: 'Lab',
 };
 
-function ProjectCard({ project, lang }) {
+function CaseStudyField({ labelId, valueId, highlight }) {
+    return (
+        <div>
+            <dt className="text-[10px] font-semibold uppercase tracking-wider text-uni-palette">
+                <FormattedMessage id={labelId} />
+            </dt>
+            <dd className={`text-sm mt-0.5 leading-relaxed ${highlight ? 'text-uni-text font-medium' : 'text-uni-muted'}`}>
+                <FormattedMessage id={valueId} />
+            </dd>
+        </div>
+    );
+}
+
+function ProjectCard({ project, lang, className = '' }) {
     const [imgError, setImgError] = useState(false);
     const isInternal = !!project.route;
-    const href = isInternal ? `/${lang}${project.route}` : project.href;
-    const target = isInternal ? undefined : '_blank';
-    const rel = isInternal ? undefined : 'noopener noreferrer';
+    const isDiscuss = !project.href && !project.route; // e.g. OPEREX — no public URL yet
+    const href = isInternal
+        ? `/${lang}${project.route}`
+        : isDiscuss
+            ? `/${lang}#contact`
+            : project.href;
+    const target = (isInternal || isDiscuss) ? undefined : '_blank';
+    const rel = (isInternal || isDiscuss) ? undefined : 'noopener noreferrer';
 
     const showFavicon = project.featured && project.domain && !imgError;
     const faviconUrl = project.domain
@@ -257,7 +313,7 @@ function ProjectCard({ project, lang }) {
             href={href}
             target={target}
             rel={rel}
-            className="group relative block rounded-2xl"
+            className={`group relative block rounded-2xl ${className}`}
         >
             {/* Soft gradient halo on hover */}
             <div
@@ -342,28 +398,48 @@ function ProjectCard({ project, lang }) {
                     <FormattedMessage id={project.titleKey} />
                 </h3>
 
-                {/* Description */}
-                <p className="relative text-uni-muted text-sm mt-2 leading-relaxed">
-                    <FormattedMessage id={project.descKey} />
-                </p>
+                {project.caseStudy ? (
+                    <>
+                        {/* Outcome-based case study: problem / for whom / outcome / defensibility */}
+                        <dl className="relative mt-3 space-y-3">
+                            <CaseStudyField labelId="csProblem" valueId={project.problemKey} />
+                            <CaseStudyField labelId="csForWhom" valueId={project.forWhomKey} />
+                            <CaseStudyField labelId="csOutcome" valueId={project.outcomeKey} highlight />
+                        </dl>
 
-                {/* Tech stack */}
-                {project.techStack && project.techStack.length > 0 && (
-                    <div className="relative flex flex-wrap gap-1.5 mt-4">
-                        {project.techStack.map((tech) => (
-                            <span
-                                key={tech}
-                                className="
-                                    text-[11px] font-medium
-                                    px-2 py-0.5 rounded-md
-                                    bg-uni-bg/60 text-uni-muted
-                                    ring-1 ring-uni-border
-                                "
-                            >
-                                {tech}
-                            </span>
-                        ))}
-                    </div>
+                        {/* Tech stack demoted to a small secondary line */}
+                        {project.techStack && project.techStack.length > 0 && (
+                            <p className="relative text-[11px] text-uni-muted/80 mt-4">
+                                {project.techStack.join(' · ')}
+                            </p>
+                        )}
+                    </>
+                ) : (
+                    <>
+                        {/* Description */}
+                        <p className="relative text-uni-muted text-sm mt-2 leading-relaxed">
+                            <FormattedMessage id={project.descKey} />
+                        </p>
+
+                        {/* Tech stack */}
+                        {project.techStack && project.techStack.length > 0 && (
+                            <div className="relative flex flex-wrap gap-1.5 mt-4">
+                                {project.techStack.map((tech) => (
+                                    <span
+                                        key={tech}
+                                        className="
+                                            text-[11px] font-medium
+                                            px-2 py-0.5 rounded-md
+                                            bg-uni-bg/60 text-uni-muted
+                                            ring-1 ring-uni-border
+                                        "
+                                    >
+                                        {tech}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
+                    </>
                 )}
 
                 {/* Spacer pushes CTA to bottom for uniform card height */}
@@ -381,6 +457,14 @@ function ProjectCard({ project, lang }) {
                             <FontAwesomeIcon
                                 icon={faArrowUpRightFromSquare}
                                 className="ml-auto text-xs transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                            />
+                        </>
+                    ) : isDiscuss ? (
+                        <>
+                            <FormattedMessage id="projDiscuss" defaultMessage="Discuss this" />
+                            <FontAwesomeIcon
+                                icon={faArrowRight}
+                                className="ml-auto transition-transform duration-300 group-hover:translate-x-1"
                             />
                         </>
                     ) : isInternal ? (
@@ -488,7 +572,12 @@ export default function Portfolio() {
                 {/* Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     {filtered.map((p) => (
-                        <ProjectCard key={p.id} project={p} lang={currentLang} />
+                        <ProjectCard
+                            key={p.id}
+                            project={p}
+                            lang={currentLang}
+                            className={p.caseStudy ? 'sm:col-span-2' : ''}
+                        />
                     ))}
                 </div>
             </div>

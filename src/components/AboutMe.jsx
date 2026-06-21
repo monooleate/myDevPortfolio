@@ -9,7 +9,13 @@ const AboutMe = () => {
     const context = useContext(Context);
     const isHu = context.locale.includes('hu');
     const displayName = isHu ? 'Mészáros János' : 'János Mészáros';
-    const age = new Date().getFullYear() - 1988 - (new Date() < new Date(new Date().getFullYear(), 7, 15) ? 1 : 0);
+    // Auto-calculated from date of birth: 28 February 1988
+    const dob = new Date(1988, 1, 28);
+    const now = new Date();
+    const beforeBirthday =
+        now.getMonth() < dob.getMonth() ||
+        (now.getMonth() === dob.getMonth() && now.getDate() < dob.getDate());
+    const age = now.getFullYear() - dob.getFullYear() - (beforeBirthday ? 1 : 0);
 
     return (
         <section id="aboutme" className="text-uni-text bg-uni-odd section-padding xl:min-h-full xl:pt-0">

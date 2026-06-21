@@ -1,12 +1,14 @@
 import { Helmet } from 'react-helmet'
 import { useLocation, useParams } from 'react-router-dom';
+import { SITE_URL, personLd, serviceLd } from '../config/seoContent';
 
 export default function SEO({ title, description, type = 'website', keywords = [], lang }) {
     const location = useLocation();
     const { lang: paramLang } = useParams();
     const currentLang = lang || paramLang || 'en';
     const altLang = currentLang === 'en' ? 'hu' : 'en';
-    const baseUrl = 'https://jmeszaros.dev';
+    const baseUrl = SITE_URL;
+    const ld = currentLang === 'hu' ? 'hu' : 'en';
 
     // Normalize pathname: strip trailing slash (except for root) so canonical
     // always matches a single, deduplicated URL form. This prevents the GSC
@@ -26,20 +28,26 @@ export default function SEO({ title, description, type = 'website', keywords = [
             {
                 "@type": "WebSite",
                 "url": baseUrl,
-                "name": "János Mészáros Portfolio",
-                "description": "Full-stack developer portfolio",
+                "name": "János Mészáros — Industrial Software & Applied AI",
+                "description": personLd.description[ld],
                 "inLanguage": ["en", "hu"]
             },
             {
                 "@type": "Person",
-                "name": "János Mészáros",
-                "url": baseUrl,
-                "jobTitle": "Software Engineer",
-                "knowsAbout": ["JavaScript", "React", "Web Development", "Tailwind CSS", "Full-Stack Development"],
-                "sameAs": [
-                    "https://github.com/monooleate",
-                    "https://www.linkedin.com/in/janosmeszaros1/"
-                ]
+                "name": personLd.name,
+                "url": currentUrl,
+                "jobTitle": personLd.jobTitle[ld],
+                "description": personLd.description[ld],
+                "knowsAbout": personLd.knowsAbout,
+                "sameAs": personLd.sameAs
+            },
+            {
+                "@type": "Service",
+                "name": serviceLd.name[ld],
+                "description": serviceLd.description[ld],
+                "serviceType": serviceLd.serviceType,
+                "areaServed": serviceLd.areaServed,
+                "provider": { "@type": "Person", "name": personLd.name, "url": baseUrl }
             }
         ]
     };

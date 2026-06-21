@@ -1,5 +1,5 @@
 import { useState, Fragment } from 'react';
-import { FormattedMessage, useIntl } from 'react-intl';
+import { FormattedMessage } from 'react-intl';
 import { Dialog, Transition } from '@headlessui/react'
 
 export default function About() {

@@ -163,11 +163,11 @@ export default function MazeGrid() {
       <div className='maze-grid'>
         <div className='inputs'>
           <div className='rownr'>
-            <FormattedMessage id="mazeRowNr" defaultMessage="Rows" />: <input className='border-2' type='number' placeholder={rowNr} size='10' maxlength="3" onChange={adjustRowNr}/>
+            <FormattedMessage id="mazeRowNr" defaultMessage="Rows" />: <input className='border-2' type='number' placeholder={rowNr} size='10' maxLength="3" onChange={adjustRowNr}/>
             <p className='error'>{errMessageRow}</p>
           </div>
           <div className='columnnr'>
-            <FormattedMessage id="mazeColumnNr" defaultMessage="Columns" />: <input className='border-2' type='number' placeholder={columnNr} size='10' maxlength="3" onChange={adjustColumnNr}/>
+            <FormattedMessage id="mazeColumnNr" defaultMessage="Columns" />: <input className='border-2' type='number' placeholder={columnNr} size='10' maxLength="3" onChange={adjustColumnNr}/>
             <p className='error'>{errMessageColumn}</p>
           </div>
           <div className="slidecontainer">

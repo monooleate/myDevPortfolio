@@ -31,14 +31,6 @@ function WindIcon({ className = "w-5 h-5 text-teal-400" }) {
   );
 }
 
-function ThermometerIcon({ className = "w-5 h-5 text-orange-400" }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9V3m0 0a2 2 0 00-2 2v6.528a5 5 0 103.999 0V5a2 2 0 00-2-2z" />
-    </svg>
-  );
-}
-
 function LocationIcon() {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -193,7 +185,7 @@ function ForecastSkeleton() {
 
 // --- Error & Warning Components ---
 
-function ErrorMessage({ message, onDismiss, intl }) {
+function ErrorMessage({ message, onDismiss }) {
   return (
     <div className="rounded-2xl shadow-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-5 flex items-start gap-4 animate-fade-in">
       <div className="flex-shrink-0 text-red-500 dark:text-red-400 mt-0.5"><AlertIcon /></div>
@@ -335,7 +327,7 @@ function CurrentWeatherCard({ data, intl }) {
 
 // --- Hourly Forecast Row ---
 
-function HourlyForecast({ hours, intl }) {
+function HourlyForecast({ hours }) {
   if (!hours || hours.length === 0) return null;
 
   return (

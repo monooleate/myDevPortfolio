@@ -155,7 +155,7 @@ function PieChart({ breakdown, totalWeight }) {
           className="text-gray-200 dark:text-slate-700"
         />
         {/* Data slices */}
-        {slices.map((slice, i) => (
+        {slices.map((slice) => (
           <circle
             key={slice.element}
             cx="100" cy="100" r={radius}

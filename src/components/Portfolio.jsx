@@ -9,10 +9,7 @@ import {
     faCalculator,
     faClock,
     faFlask,
-    faTree,
-    faShoppingCart,
     faGlobe,
-    faStar,
     faFileExport,
     faRepeat,
     faHouse,
@@ -78,6 +75,11 @@ const projects = [
         titleKey: 'projGrabitTitle',
         href: 'https://grabtheslot.com',
         domain: 'grabtheslot.com',
+        links: [
+            { label: 'grabtheslot.com', href: 'https://grabtheslot.com', primary: true },
+            { label: 'grabtheslot.de', href: 'https://grabtheslot.de' },
+            { label: 'grabit.hu', href: 'https://grabit.hu' },
+        ],
         techStack: ['Booking', 'Calendar', 'SaaS'],
         icon: faCalendarCheck,
         color: 'from-cyan-500 to-blue-500',
@@ -293,8 +295,9 @@ function CaseStudyField({ labelId, valueId, highlight }) {
 
 function ProjectCard({ project, lang, className = '' }) {
     const [imgError, setImgError] = useState(false);
+    const hasLinks = Array.isArray(project.links) && project.links.length > 0;
     const isInternal = !!project.route;
-    const isDiscuss = !project.href && !project.route; // e.g. OPEREX — no public URL yet
+    const isDiscuss = !project.href && !project.route && !hasLinks; // e.g. OPEREX — no public URL yet
     const href = isInternal
         ? `/${lang}${project.route}`
         : isDiscuss
@@ -303,16 +306,20 @@ function ProjectCard({ project, lang, className = '' }) {
     const target = (isInternal || isDiscuss) ? undefined : '_blank';
     const rel = (isInternal || isDiscuss) ? undefined : 'noopener noreferrer';
 
+    // Cards with multiple destinations render as a non-anchor container so the
+    // per-domain links below are valid (no nested <a>); hover effects still
+    // work via the `group` class on the container.
+    const Wrapper = hasLinks ? 'div' : 'a';
+    const wrapperProps = hasLinks ? {} : { href, target, rel };
+
     const showFavicon = project.featured && project.domain && !imgError;
     const faviconUrl = project.domain
         ? `https://www.google.com/s2/favicons?domain=${project.domain}&sz=128`
         : null;
 
     return (
-        <a
-            href={href}
-            target={target}
-            rel={rel}
+        <Wrapper
+            {...wrapperProps}
             className={`group relative block rounded-2xl ${className}`}
         >
             {/* Soft gradient halo on hover */}
@@ -450,7 +457,22 @@ function ProjectCard({ project, lang, className = '' }) {
                     relative mt-4 pt-4 border-t border-uni-border/60
                     flex items-center gap-2 text-sm font-medium text-uni-palette
                 ">
-                    {project.isGithub ? (
+                    {hasLinks ? (
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                            {project.links.map((l) => (
+                                <a
+                                    key={l.href}
+                                    href={l.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={`inline-flex items-center gap-1 hover:underline ${l.primary ? 'font-semibold' : 'font-medium'}`}
+                                >
+                                    {l.label}
+                                    <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-[10px]" />
+                                </a>
+                            ))}
+                        </div>
+                    ) : project.isGithub ? (
                         <>
                             <FontAwesomeIcon icon={faGithub} />
                             <FormattedMessage id={project.actionKey || 'projVisit'} defaultMessage="Visit" />
@@ -486,7 +508,7 @@ function ProjectCard({ project, lang, className = '' }) {
                     )}
                 </div>
             </article>
-        </a>
+        </Wrapper>
     );
 }
 

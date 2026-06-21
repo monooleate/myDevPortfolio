@@ -61,9 +61,9 @@ export default function SEO({ title, description, type = 'website', keywords = [
             <link rel="canonical" href={currentUrl} />
 
             {/* Hreflang */}
-            <link rel="alternate" href={currentUrl} hreflang={currentLang} />
-            <link rel="alternate" href={altUrl} hreflang={altLang} />
-            <link rel="alternate" href={`${baseUrl}/`} hreflang="x-default" />
+            <link rel="alternate" href={currentUrl} hrefLang={currentLang} />
+            <link rel="alternate" href={altUrl} hrefLang={altLang} />
+            <link rel="alternate" href={`${baseUrl}/`} hrefLang="x-default" />
 
             {/* Open Graph */}
             <meta property="og:type" content={type} />

@@ -92,7 +92,7 @@ export default function PomodoroTimer() {
         gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
         osc2.stop(ctx.currentTime + 0.8);
       }, 300);
-    } catch (e) {
+    } catch {
       // Audio not supported
     }
   }, []);

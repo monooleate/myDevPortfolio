@@ -1,5 +1,4 @@
 import { useContext } from 'react';
-import { yourName } from "../config/personalConfig";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLinkedinIn } from '@fortawesome/free-brands-svg-icons';
 import { FormattedMessage } from 'react-intl';

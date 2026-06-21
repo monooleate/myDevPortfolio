@@ -18,7 +18,7 @@ export default function ErrorPage() {
           </p>
         )}
         <p className="mb-8 text-uni-muted">
-          You'll find lots to explore on the home page.
+          You&apos;ll find lots to explore on the home page.
         </p>
         <a href="/" className="btn-primary">
           Back to Homepage

@@ -1,0 +1,19 @@
+[
+    {
+        "id": "reka-meszaros-erdei",
+        "nameEn": "Réka Mészáros-Erdei",
+        "nameHu": "Mészáros-Erdei Réka",
+        "photo": "/colleagues/reka.webp",
+        "url": "https://rekaerdei.com",
+        "urlEn": "https://rekaerdei.com/en/",
+        "urlHu": "https://rekaerdei.com/hu/",
+        "color": "from-rose-500 to-pink-600",
+        "spine": "from-rose-600 via-pink-600 to-rose-800",
+        "roleEn": "IT Business Consultant · Digital Transformation",
+        "roleHu": "IT üzleti tanácsadó · digitális transzformáció",
+        "tagEn": "Digital transformation",
+        "tagHu": "Digitális transzformáció",
+        "descEn": "Chemical engineer turned IT business consultant. She owned a multi-country Production & HSE software portfolio at MOL Group, and turns complex industrial and enterprise requirements into governed, deployable software — from business analysis to agile delivery.",
+        "descHu": "Vegyészmérnökből lett IT üzleti tanácsadó. A MOL Csoportnál több országra kiterjedő Production & HSE szoftverportfóliót vitt, és összetett ipari és vállalati igényeket fordít le bevezethető, jól kormányzott szoftverré — az üzleti elemzéstől az agilis szállításig."
+    }
+]

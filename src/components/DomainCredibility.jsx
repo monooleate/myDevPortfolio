@@ -35,27 +35,27 @@ export default function DomainCredibility() {
                     </p>
                 </div>
 
-                {/* Credibility points — icon beside the text so the cards stay
-                    balanced at every width (the constrained xl panel makes 3
-                    columns too narrow and leaves empty space). */}
-                <div className="space-y-4 max-w-3xl mx-auto">
+                {/* Credibility points — equal-height grid so the three cards stay
+                    symmetric despite different description lengths: one centered
+                    column on mobile, three aligned columns from sm up. Icon on
+                    top gives the text the full card width (no ragged narrow
+                    column), and grid stretch equalizes the card heights. */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-4xl mx-auto items-stretch">
                     {POINTS.map((p) => (
-                        <div key={p.titleKey} className="glass-card rounded-2xl p-5 sm:p-6 card-hover flex items-start gap-4">
+                        <div key={p.titleKey} className="glass-card card-hover rounded-2xl p-6 h-full flex flex-col items-center text-center">
                             <div className="
-                                w-12 h-12 shrink-0 rounded-xl
+                                w-14 h-14 shrink-0 rounded-xl
                                 bg-gradient-to-br from-blue-500 to-indigo-500
-                                flex items-center justify-center shadow-lg
+                                flex items-center justify-center shadow-lg mb-4
                             ">
                                 <FontAwesomeIcon icon={p.icon} className="text-white text-lg" />
                             </div>
-                            <div>
-                                <h3 className="font-semibold text-base">
-                                    <FormattedMessage id={p.titleKey} />
-                                </h3>
-                                <p className="text-uni-muted text-sm mt-1 leading-relaxed">
-                                    <FormattedMessage id={p.descKey} />
-                                </p>
-                            </div>
+                            <h3 className="font-semibold text-base">
+                                <FormattedMessage id={p.titleKey} />
+                            </h3>
+                            <p className="text-uni-muted text-sm mt-2 leading-relaxed">
+                                <FormattedMessage id={p.descKey} />
+                            </p>
                         </div>
                     ))}
                 </div>

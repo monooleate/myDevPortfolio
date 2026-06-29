@@ -88,6 +88,25 @@ export const personLd = {
   ],
 };
 
+// schema.org — people publicly recommended on the site. Each becomes its own
+// Person node, and is referenced from the main Person via `knows`, so the
+// endorsement is machine-readable (entity + relationship), not just a link.
+export const colleaguesLd = [
+  {
+    id: 'https://rekaerdei.com/#person',
+    name: 'Réka Mészáros-Erdei',
+    url: 'https://rekaerdei.com',
+    jobTitle: {
+      en: 'IT Business Consultant',
+      hu: 'IT üzleti tanácsadó',
+    },
+    sameAs: [
+      'https://rekaerdei.com',
+      'https://www.linkedin.com/in/reka-meszaros-erdei-696769a6/',
+    ],
+  },
+];
+
 // schema.org Service — the single high-value offer (industrial/B2B digitalization).
 export const serviceLd = {
   name: {

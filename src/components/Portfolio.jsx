@@ -38,11 +38,9 @@ const projects = [
         id: 'operex',
         category: 'saas',
         titleKey: 'projOperexTitle',
-        // TODO(jmeszaros): add the live OPEREX URL + domain when public, and any
-        // real metric (deployments / sites / uptime) into projOperexOutcome.
-        href: null,
-        domain: null,
-        techStack: ['On-prem', 'Offline-first', 'SaaS'],
+        href: 'https://operex.eu',
+        domain: 'operex.eu',
+        techStack: ['On-prem', 'Offline-first', 'ISO 45001'],
         icon: faClipboardList,
         color: 'from-amber-500 to-orange-600',
         featured: true,

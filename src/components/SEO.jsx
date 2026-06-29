@@ -1,6 +1,6 @@
 import { Helmet } from 'react-helmet'
 import { useLocation, useParams } from 'react-router-dom';
-import { SITE_URL, personLd, serviceLd } from '../config/seoContent';
+import { SITE_URL, personLd, serviceLd, colleaguesLd } from '../config/seoContent';
 
 export default function SEO({ title, description, type = 'website', keywords = [], lang }) {
     const location = useLocation();
@@ -34,12 +34,14 @@ export default function SEO({ title, description, type = 'website', keywords = [
             },
             {
                 "@type": "Person",
+                "@id": `${baseUrl}/#person`,
                 "name": personLd.name,
                 "url": currentUrl,
                 "jobTitle": personLd.jobTitle[ld],
                 "description": personLd.description[ld],
                 "knowsAbout": personLd.knowsAbout,
-                "sameAs": personLd.sameAs
+                "sameAs": personLd.sameAs,
+                "knows": colleaguesLd.map((c) => ({ "@id": c.id }))
             },
             {
                 "@type": "Service",
@@ -48,7 +50,15 @@ export default function SEO({ title, description, type = 'website', keywords = [
                 "serviceType": serviceLd.serviceType,
                 "areaServed": serviceLd.areaServed,
                 "provider": { "@type": "Person", "name": personLd.name, "url": baseUrl }
-            }
+            },
+            ...colleaguesLd.map((c) => ({
+                "@type": "Person",
+                "@id": c.id,
+                "name": c.name,
+                "url": c.url,
+                "jobTitle": c.jobTitle[ld],
+                "sameAs": c.sameAs
+            }))
         ]
     };
 

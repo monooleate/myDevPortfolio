@@ -21,13 +21,19 @@ const messages = {
   hu: JSON.parse(readFileSync(resolve(root, 'src/lang/hu.json'), 'utf8')),
 };
 
-const { SITE_URL, seoMeta, personLd, serviceLd } = await import(
+const { SITE_URL, seoMeta, personLd, serviceLd, colleaguesLd } = await import(
   pathToFileURL(resolve(root, 'src/config/seoContent.js')).href
 );
 const { competenciesEng, competenciesHun } = await import(
   pathToFileURL(resolve(root, 'src/config/personalConfig.js')).href
 );
 const competencies = { en: competenciesEng, hu: competenciesHun };
+
+// Recommended people — rendered into the static fallback as real, followed
+// links so crawlers see the endorsement (and the backlink) without running JS.
+const colleagues = JSON.parse(
+  readFileSync(resolve(root, 'src/assets/colleagues.json'), 'utf8'),
+);
 
 // --- Helpers ---
 const escHtml = (s) =>
@@ -59,12 +65,14 @@ function buildHead(lang) {
       },
       {
         '@type': 'Person',
+        '@id': `${SITE_URL}/#person`,
         name: personLd.name,
         url,
         jobTitle: personLd.jobTitle[lang],
         description: personLd.description[lang],
         knowsAbout: personLd.knowsAbout,
         sameAs: personLd.sameAs,
+        knows: colleaguesLd.map((c) => ({ '@id': c.id })),
       },
       {
         '@type': 'Service',
@@ -74,6 +82,14 @@ function buildHead(lang) {
         areaServed: serviceLd.areaServed,
         provider: { '@type': 'Person', name: personLd.name, url: SITE_URL },
       },
+      ...colleaguesLd.map((c) => ({
+        '@type': 'Person',
+        '@id': c.id,
+        name: c.name,
+        url: c.url,
+        jobTitle: c.jobTitle[lang],
+        sameAs: c.sameAs,
+      })),
     ],
   };
 
@@ -135,6 +151,20 @@ function buildContent(lang) {
 
   parts.push(`<h2>${escHtml(t.hireMeMain)}</h2>`);
   parts.push(`<p>${escHtml(t.hireMeText)}</p>`);
+
+  parts.push(`<h2>${escHtml(t.colleaguesTitle)}</h2>`);
+  parts.push(`<p>${escHtml(t.colleaguesIntro)}</p>`);
+  for (const c of colleagues) {
+    const name = lang === 'hu' ? c.nameHu : c.nameEn;
+    const role = lang === 'hu' ? c.roleHu : c.roleEn;
+    const desc = lang === 'hu' ? c.descHu : c.descEn;
+    const href = (lang === 'hu' ? c.urlHu : c.urlEn) || c.url;
+    parts.push(`<h3>${escHtml(name)}</h3>`);
+    parts.push(`<p>${escHtml(role)}</p>`);
+    parts.push(
+      `<p>${escHtml(desc)} <a href="${escAttr(href)}" rel="noopener">${escHtml(name)}</a></p>`,
+    );
+  }
 
   parts.push(`<h2>${escHtml(t.contactMe)}</h2>`);
   parts.push(`<p>${escHtml(t.contactMeIntro)}</p>`);

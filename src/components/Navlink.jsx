@@ -1,15 +1,16 @@
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faUser, faListAlt, faHandsHoldingCircle, faPaperPlane, faX, faBars, faBookOpen, faIndustry, faHandshake } from '@fortawesome/free-solid-svg-icons';
+import { faUser, faListAlt, faHandsHoldingCircle, faPaperPlane, faX, faBars, faBookOpen, faIndustry, faHandshake, faUserGroup } from '@fortawesome/free-solid-svg-icons';
 import { FormattedMessage } from 'react-intl';
 
 const navigation = [
     { id: 'navAbout', defaultName: 'About', href: '#aboutme', icon: faUser },
-    { id: 'navCredibility', defaultName: 'Background', href: '#credibility', icon: faIndustry },
+/*     { id: 'navCredibility', defaultName: 'Background', href: '#credibility', icon: faIndustry }, */
     { id: 'navResume', defaultName: 'Resume', href: '#resume', icon: faListAlt },
     { id: 'navProjects', defaultName: 'Projects', href: '#portfolio', icon: faHandsHoldingCircle },
-    { id: 'navServices', defaultName: 'Services', href: '#offer', icon: faHandshake },
-    { id: 'navBooks', defaultName: 'Books', href: '#books', icon: faBookOpen },
+/*     { id: 'navServices', defaultName: 'Services', href: '#offer', icon: faHandshake }, */
+/*     { id: 'navColleagues', defaultName: 'Recommended professionals', href: '#colleagues', icon: faUserGroup }, */
+/*     { id: 'navBooks', defaultName: 'Books', href: '#books', icon: faBookOpen }, */
     { id: 'navContact', defaultName: 'Contact', href: '#contact', icon: faPaperPlane },
 ];
 

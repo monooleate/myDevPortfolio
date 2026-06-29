@@ -8,6 +8,7 @@ import './MyDevPortfolio.css'
 import AboutMe from './components/AboutMe.jsx'
 import Books from './components/Books.jsx'
 import CertificatesModal from './components/CertificatesModal.jsx'
+import Colleagues from './components/Colleagues.jsx'
 import ContactMe from './components/ContactMe.jsx'
 import DomainCredibility from './components/DomainCredibility.jsx'
 import Footer from './components/Footer.jsx'
@@ -118,6 +119,7 @@ export default function MyDevPortfolio() {
               <Resume />
               <Portfolio />
               <HireMe />
+              <Colleagues />
               <Books />
               <ContactMe />
               <Footer />

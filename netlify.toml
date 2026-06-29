@@ -1,0 +1,14 @@
+# Netlify build configuration.
+#
+# The site is prerendered: `npm run build` runs BOTH `vite build` AND
+# `node scripts/prerender.mjs`. The prerender step bakes per-language meta +
+# the full JSON-LD graph (WebSite, Person + `knows`, Service, and the
+# colleagues/Réka Person node) into static /en and /hu HTML, so crawlers and
+# schema validators see it without running JavaScript.
+#
+# Pinning the command here guarantees the prerender runs on every deploy.
+# Without it, a bare `vite build` ships only the non-prerendered fallback
+# index.html — which carries an incomplete schema (no Service, no colleagues).
+[build]
+  command = "npm run build"
+  publish = "dist"

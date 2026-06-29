@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Helmet } from 'react-helmet'
 import { useLocation, useParams } from 'react-router-dom';
 import { SITE_URL, personLd, serviceLd, colleaguesLd } from '../config/seoContent';
@@ -62,6 +63,24 @@ export default function SEO({ title, description, type = 'website', keywords = [
         ]
     };
 
+    // JSON-LD has a single source of truth: the build-time prerender bakes a
+    // <script id="ld-json"> into the static HTML (what crawlers read). Here we
+    // keep that one element in sync on client-side navigation — and create it in
+    // dev, where there is no prerender. We deliberately do NOT emit JSON-LD via
+    // react-helmet: react-helmet@6 mangles <script> bodies, which previously
+    // shipped an incomplete duplicate (missing Service + knows).
+    const ldString = JSON.stringify(structuredData);
+    useEffect(() => {
+        let el = document.getElementById('ld-json');
+        if (!el) {
+            el = document.createElement('script');
+            el.type = 'application/ld+json';
+            el.id = 'ld-json';
+            document.head.appendChild(el);
+        }
+        el.textContent = ldString;
+    }, [ldString]);
+
     return (
         <Helmet>
             <html lang={currentLang} />
@@ -94,10 +113,8 @@ export default function SEO({ title, description, type = 'website', keywords = [
             <meta name="twitter:description" content={description} />
             <meta name="twitter:image" content={`${baseUrl}/profile.webp`} />
 
-            {/* Structured Data */}
-            <script type="application/ld+json">
-                {JSON.stringify(structuredData)}
-            </script>
+            {/* Structured data (JSON-LD) is injected via useEffect into #ld-json,
+                not here — see the comment above. */}
         </Helmet>
     )
 }

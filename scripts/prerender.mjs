@@ -114,7 +114,7 @@ function buildHead(lang) {
     `<meta name="twitter:title" content="${escAttr(m.title)}" />`,
     `<meta name="twitter:description" content="${escAttr(m.description)}" />`,
     `<meta name="twitter:image" content="${SITE_URL}/profile.webp" />`,
-    `<script type="application/ld+json">${jsonLdSafe(ld)}</script>`,
+    `<script id="ld-json" type="application/ld+json">${jsonLdSafe(ld)}</script>`,
   ].join('\n    ');
 }
 

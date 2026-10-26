@@ -1,6 +1,6 @@
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faUser, faListAlt, faHandsHoldingCircle, faPaperPlane, faX, faBars, faBookOpen, faIndustry, faHandshake, faUserGroup } from '@fortawesome/free-solid-svg-icons';
+import { faUser, faListAlt, faHandsHoldingCircle, faPaperPlane, faX, faBars } from '@fortawesome/free-solid-svg-icons';
 import { FormattedMessage } from 'react-intl';
 
 const navigation = [

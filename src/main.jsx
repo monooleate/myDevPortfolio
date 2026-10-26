@@ -15,6 +15,7 @@ const ColorGenerator = lazy(() => import('./components/projects/ColorGenerator/C
 const Calculator = lazy(() => import('./components/projects/Calculator/Calculator'))
 const PomodoroTimer = lazy(() => import('./components/projects/PomodoroTimer/PomodoroTimer'))
 const MolecularWeight = lazy(() => import('./components/projects/MolecularWeight/MolecularWeight'))
+const GroupTesting = lazy(() => import('./components/projects/GroupTesting/GroupTesting'))
 const MyDevPortfolio = lazy(() => import('./MyDevPortfolio.jsx'))
 const Portfolio = lazy(() => import('./components/Portfolio'))
 
@@ -92,6 +93,10 @@ const router = createBrowserRouter([
       {
         path:'molecular',
         element: <MolecularWeight />
+      },
+      {
+        path:'group-testing',
+        element: <GroupTesting />
       },
     ],
     errorElement: <ErrorPage/>

@@ -157,4 +157,23 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/molecular"/>
   </url>
 
+  <url>
+    <loc>https://jmeszaros.dev/en/projects/group-testing</loc>
+    <lastmod>2026-10-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/group-testing"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/group-testing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/group-testing"/>
+  </url>
+  <url>
+    <loc>https://jmeszaros.dev/hu/projects/group-testing</loc>
+    <lastmod>2026-10-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/group-testing"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/group-testing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/group-testing"/>
+  </url>
+
 </urlset>

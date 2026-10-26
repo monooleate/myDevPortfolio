@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
 import { Helmet } from 'react-helmet'
 import { useLocation, useParams } from 'react-router-dom';
-import { SITE_URL, personLd, serviceLd, colleaguesLd } from '../config/seoContent';
+import { SITE_URL, SITE_NAME, buildLdGraph } from '../config/seoContent';
 
-export default function SEO({ title, description, type = 'website', keywords = [], lang }) {
+// `page` (optional): { type?, about? } — adds a sub-page node to the JSON-LD
+// graph (name/description/url are filled from the props below).
+export default function SEO({ title, description, type = 'website', keywords = [], lang, page }) {
     const location = useLocation();
     const { lang: paramLang } = useParams();
     const currentLang = lang || paramLang || 'en';
@@ -23,45 +25,10 @@ export default function SEO({ title, description, type = 'website', keywords = [
     const currentUrl = `${baseUrl}${normalizedPath}`;
     const altUrl = currentUrl.replace(`/${currentLang}`, `/${altLang}`);
 
-    const structuredData = {
-        "@context": "https://schema.org",
-        "@graph": [
-            {
-                "@type": "WebSite",
-                "url": baseUrl,
-                "name": "János Mészáros — Industrial Software & Applied AI",
-                "description": personLd.description[ld],
-                "inLanguage": ["en", "hu"]
-            },
-            {
-                "@type": "Person",
-                "@id": `${baseUrl}/#person`,
-                "name": personLd.name,
-                "url": currentUrl,
-                "jobTitle": personLd.jobTitle[ld],
-                "description": personLd.description[ld],
-                "knowsAbout": personLd.knowsAbout,
-                "sameAs": personLd.sameAs,
-                "knows": colleaguesLd.map((c) => ({ "@id": c.id }))
-            },
-            {
-                "@type": "Service",
-                "name": serviceLd.name[ld],
-                "description": serviceLd.description[ld],
-                "serviceType": serviceLd.serviceType,
-                "areaServed": serviceLd.areaServed,
-                "provider": { "@type": "Person", "name": personLd.name, "url": baseUrl }
-            },
-            ...colleaguesLd.map((c) => ({
-                "@type": "Person",
-                "@id": c.id,
-                "name": c.name,
-                "url": c.url,
-                "jobTitle": c.jobTitle[ld],
-                "sameAs": c.sameAs
-            }))
-        ]
-    };
+    const structuredData = buildLdGraph(
+        ld,
+        page ? { ...page, url: currentUrl, name: title, description } : undefined,
+    );
 
     // JSON-LD has a single source of truth: the build-time prerender bakes a
     // <script id="ld-json"> into the static HTML (what crawlers read). Here we
@@ -99,7 +66,7 @@ export default function SEO({ title, description, type = 'website', keywords = [
             <meta property="og:url" content={currentUrl} />
             <meta property="og:title" content={title} />
             <meta property="og:description" content={description} />
-            <meta property="og:site_name" content="János Mészáros Portfolio" />
+            <meta property="og:site_name" content={SITE_NAME} />
             <meta property="og:locale" content={currentLang === 'en' ? 'en_US' : 'hu_HU'} />
             <meta property="og:locale:alternate" content={currentLang === 'en' ? 'hu_HU' : 'en_US'} />
             <meta property="og:image" content={`${baseUrl}/profile.webp`} />

@@ -2,6 +2,7 @@ import { Outlet, useParams, useLocation } from "react-router-dom";
 import { useEffect, useState, useContext } from 'react';
 import { useIntl } from 'react-intl';
 import { appliedConfig } from "../../config/dataConfig";
+import { projectPages } from "../../config/seoContent";
 import { Context } from "../LanguageWrapper";
 import Magyar from '../../lang/hu.json';
 import English from '../../lang/en.json';
@@ -11,25 +12,14 @@ import Footer from './FooterForLayout'
 import CertificatesModal from '../CertificatesModal'
 import SEO from '../SEO'
 
-// Maps the project URL slug to existing i18n keys for title + description.
-// Adding a new project? Add an entry here so the page gets a unique
-// <title> + canonical (otherwise Google will see duplicate metadata).
-const PROJECT_SEO = {
-  pathfinder: { titleKey: 'mazeTitle',    descKey: 'mazeBfsDesc' },
-  weather:    { titleKey: 'weatherTitle', descKey: 'weatherIntro' },
-  markdown:   { titleKey: 'mdTitle',      descKey: 'mdSubtitle' },
-  colors:     { titleKey: 'colorTitle',   descKey: 'colorSubtitle' },
-  calculator: { titleKey: 'calcTitle',    descKey: 'calcSubtitle' },
-  pomodoro:   { titleKey: 'pomoTitle',    descKey: 'pomoSubtitle' },
-  molecular:  { titleKey: 'molTitle',     descKey: 'molPlaceholder' },
-};
-
+// Per-project title/description keys live in config/seoContent.js
+// (projectPages), shared with the build-time prerender.
 function ProjectsSEO({ lang }) {
   const intl = useIntl();
   const location = useLocation();
   // last non-empty segment, e.g. '/en/projects/weather' -> 'weather'
   const slug = location.pathname.split('/').filter(Boolean).pop();
-  const cfg = PROJECT_SEO[slug];
+  const cfg = projectPages[slug];
 
   const title = cfg
     ? `${intl.formatMessage({ id: cfg.titleKey })} | ${intl.formatMessage({ id: 'myName' })}`
@@ -38,7 +28,8 @@ function ProjectsSEO({ lang }) {
     ? intl.formatMessage({ id: cfg.descKey })
     : intl.formatMessage({ id: 'portfolioIntro' });
 
-  return <SEO title={title} description={description} lang={lang} />;
+  const page = { type: cfg?.ldType || (cfg ? 'WebPage' : 'CollectionPage'), about: cfg?.about };
+  return <SEO title={title} description={description} lang={lang} page={page} />;
 }
 
 export default function Layout_Project() {

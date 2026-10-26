@@ -6,6 +6,7 @@
 // client-rendered meta can never drift apart.
 
 export const SITE_URL = 'https://jmeszaros.dev';
+export const SITE_NAME = 'János Mészáros — Industrial Software & Applied AI';
 
 // Per-language <title> / <meta description> / keywords.
 export const seoMeta = {
@@ -120,3 +121,157 @@ export const serviceLd = {
   serviceType: 'Industrial digitalization consulting',
   areaServed: 'EU',
 };
+
+// schema.org SoftwareApplication — the live products, each linked to the
+// Person via `creator`, so the portfolio → product relationship is
+// machine-readable. Homepage graph only. No prices: they change and live on
+// the products' own sites.
+export const productsLd = [
+  {
+    id: 'https://operex.eu/#software',
+    name: 'OPEREX',
+    url: 'https://operex.eu',
+    applicationCategory: 'BusinessApplication',
+    description: {
+      en: 'Modular operations platform for continuous, hazardous-process industrial sites: shift log, permit-to-work, maintenance (CMMS) and shift scheduling, in the cloud or on-prem.',
+      hu: 'Moduláris üzemeltetési platform folyamatos üzemű, veszélyes technológiájú ipari telephelyeknek: műszaknapló, munkavégzési engedély, karbantartás (CMMS) és műszaktervezés, felhőben vagy on-prem.',
+    },
+  },
+  {
+    id: 'https://cutoptim.com/#software',
+    name: 'CutOptim',
+    url: 'https://cutoptim.com',
+    applicationCategory: 'BusinessApplication',
+    description: {
+      en: 'Cutting optimizer for 2D sheet, 1D linear and timber stock, with true-shape nesting and an Engine API.',
+      hu: 'Szabásoptimalizáló 2D lap-, 1D szál- és faanyaghoz, valódi alakos nestinggel és Engine API-val.',
+    },
+  },
+  {
+    id: 'https://grabtheslot.com/#software',
+    name: 'GrabTheSlot',
+    url: 'https://grabtheslot.com',
+    applicationCategory: 'BusinessApplication',
+    description: {
+      en: 'Online appointment booking with calendar, automated reminders and customer management for service businesses.',
+      hu: 'Online időpontfoglaló naptárral, automatikus emlékeztetőkkel és ügyfélkezeléssel szolgáltató vállalkozásoknak.',
+    },
+  },
+  {
+    id: 'https://trackwell.eu/#software',
+    name: 'Trackwell',
+    url: 'https://trackwell.eu',
+    applicationCategory: 'HealthApplication',
+    description: {
+      en: 'Multilingual EU health-tracker platform, starting with a migraine tracker.',
+      hu: 'Többnyelvű EU-s egészségkövető platform, elsőként migrénnaplóval.',
+    },
+  },
+];
+
+// Project sub-pages under /:lang/projects/<slug>. Used by LayoutForProjects
+// (runtime <title>/description) AND scripts/prerender.mjs (static HTML per
+// project, so non-JS crawlers don't get the homepage's canonical). Adding a
+// project? Add it here, or the page ships with duplicate homepage metadata.
+//   titleKey / descKey: i18n keys for <title> and meta description
+//   ldType / about:     optional schema.org page type + topics
+//   body:               optional [tag, i18nKey] pairs for the static fallback
+export const projectPages = {
+  pathfinder: { titleKey: 'mazeTitle',    descKey: 'mazeBfsDesc' },
+  weather:    { titleKey: 'weatherTitle', descKey: 'weatherIntro' },
+  markdown:   { titleKey: 'mdTitle',      descKey: 'mdSubtitle' },
+  colors:     { titleKey: 'colorTitle',   descKey: 'colorSubtitle' },
+  calculator: { titleKey: 'calcTitle',    descKey: 'calcSubtitle' },
+  pomodoro:   { titleKey: 'pomoTitle',    descKey: 'pomoSubtitle' },
+  molecular:  { titleKey: 'molTitle',     descKey: 'molPlaceholder' },
+  'group-testing': {
+    titleKey: 'gtTitle',
+    descKey: 'gtSubtitle',
+    ldType: ['WebPage', 'LearningResource'],
+    about: ['Group testing', 'Information theory', 'Binary numeral system', 'Pooled testing'],
+    body: [
+      ['h2', 'gtPuzzleTitle'], ['p', 'gtPuzzleText'], ['p', 'gtPuzzleAnswer'],
+      ['h2', 'gtSolutionTitle'], ['p', 'gtStep1'], ['p', 'gtStep2'], ['p', 'gtStep3'], ['p', 'gtStep4'],
+      ['p', 'gtSolutionFormula'],
+      ['h3', 'gtOptimalTitle'], ['p', 'gtOptimalText'], ['p', 'gtOptimalFormula'], ['p', 'gtOptimalText2'],
+      ['h2', 'gtConceptsTitle'],
+      ['h3', 'gtConceptGroupTitle'], ['p', 'gtConceptGroupText'],
+      ['h3', 'gtConceptAdaptiveTitle'], ['p', 'gtConceptAdaptiveText'],
+      ['h3', 'gtConceptDorfmanTitle'], ['p', 'gtConceptDorfmanText'],
+      ['h2', 'gtExtTitle'],
+      ['h3', 'gtExtRoundsTitle'], ['p', 'gtExtRoundsText'],
+      ['h3', 'gtExtMultiTitle'], ['p', 'gtExtMultiText'],
+      ['h3', 'gtExtPoolTitle'], ['p', 'gtExtPoolText'], ['p', 'gtPoolFormula'], ['p', 'gtExtPoolText2'],
+    ],
+  },
+};
+
+// The full JSON-LD graph for a page. Single builder for both the runtime
+// <SEO> component and the prerender, so the two can't drift. Pass `page`
+// ({ url, name, description, type?, about? }) for a sub-page node.
+export function buildLdGraph(lang, page) {
+  const l = lang === 'hu' ? 'hu' : 'en';
+  const graph = [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      description: personLd.description[l],
+      inLanguage: ['en', 'hu'],
+    },
+    {
+      '@type': 'Person',
+      '@id': `${SITE_URL}/#person`,
+      name: personLd.name,
+      url: `${SITE_URL}/${l}`,
+      jobTitle: personLd.jobTitle[l],
+      description: personLd.description[l],
+      knowsAbout: personLd.knowsAbout,
+      sameAs: personLd.sameAs,
+      knows: colleaguesLd.map((c) => ({ '@id': c.id })),
+    },
+    {
+      '@type': 'Service',
+      name: serviceLd.name[l],
+      description: serviceLd.description[l],
+      serviceType: serviceLd.serviceType,
+      areaServed: serviceLd.areaServed,
+      provider: { '@id': `${SITE_URL}/#person` },
+    },
+    ...colleaguesLd.map((c) => ({
+      '@type': 'Person',
+      '@id': c.id,
+      name: c.name,
+      url: c.url,
+      jobTitle: c.jobTitle[l],
+      sameAs: c.sameAs,
+    })),
+  ];
+  if (!page) {
+    graph.push(...productsLd.map((p) => ({
+      '@type': 'SoftwareApplication',
+      '@id': p.id,
+      name: p.name,
+      url: p.url,
+      applicationCategory: p.applicationCategory,
+      operatingSystem: 'Web',
+      description: p.description[l],
+      creator: { '@id': `${SITE_URL}/#person` },
+    })));
+  }
+  if (page) {
+    graph.push({
+      '@type': page.type || 'WebPage',
+      '@id': page.url,
+      url: page.url,
+      name: page.name,
+      description: page.description,
+      inLanguage: l,
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      author: { '@id': `${SITE_URL}/#person` },
+      ...(page.about && { about: page.about.map((name) => ({ '@type': 'Thing', name })) }),
+    });
+  }
+  return { '@context': 'https://schema.org', '@graph': graph };
+}

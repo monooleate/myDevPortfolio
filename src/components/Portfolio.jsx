@@ -19,6 +19,9 @@ import {
     faTableCellsLarge,
     faLayerGroup,
     faClipboardList,
+    faWineBottle,
+    faHeartPulse,
+    faBook,
 } from '@fortawesome/free-solid-svg-icons';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { FormattedMessage } from 'react-intl';
@@ -40,7 +43,18 @@ const projects = [
         titleKey: 'projOperexTitle',
         href: 'https://operex.eu',
         domain: 'operex.eu',
-        techStack: ['On-prem', 'Offline-first', 'ISO 45001'],
+        // Live modules, each linked to its own landing page (HU has its own slugs).
+        // Incident investigation is not live yet, so it is not linked.
+        links: [
+            { label: 'operex.eu', href: 'https://operex.eu/', hrefHu: 'https://operex.eu/hu/', primary: true },
+            { labelKey: 'operexModShiftLog', href: 'https://operex.eu/shift-log/', hrefHu: 'https://operex.eu/hu/muszaknaplo/' },
+            { labelKey: 'operexModPtw', href: 'https://operex.eu/permit-to-work/', hrefHu: 'https://operex.eu/hu/munkavegzesi-engedely/' },
+            { labelKey: 'operexModMaintenance', href: 'https://operex.eu/maintenance/', hrefHu: 'https://operex.eu/hu/karbantartas/' },
+            { labelKey: 'operexModScheduler', href: 'https://operex.eu/shift-scheduler/', hrefHu: 'https://operex.eu/hu/muszaktervezo/' },
+            // Developer API page exists in English only.
+            { labelKey: 'operexModApi', href: 'https://operex.eu/engine/shift-scheduling/' },
+        ],
+        techStack: ['On-prem', 'Offline-first', 'ISO 45001', 'NIS2'],
         icon: faClipboardList,
         color: 'from-amber-500 to-orange-600',
         featured: true,
@@ -56,7 +70,7 @@ const projects = [
         titleKey: 'projCutoptimTitle',
         href: 'https://cutoptim.com',
         domain: 'cutoptim.com',
-        techStack: ['React', 'Optimization', 'SaaS'],
+        techStack: ['Optimization', 'True-shape nesting', 'Engine API'],
         icon: faScissors,
         color: 'from-violet-500 to-fuchsia-500',
         featured: true,
@@ -89,23 +103,6 @@ const projects = [
         outcomeKey: 'projGrabitOutcome',
         defensibleKey: 'projGrabitDefensible',
     },
-    {
-        id: 'wondersheets',
-        category: 'webapp',
-        titleKey: 'projWondersheetsTitle',
-        href: 'https://wondersheets.eu',
-        domain: 'wondersheets.eu',
-        techStack: ['Sheets', 'Automation'],
-        icon: faTableCellsLarge,
-        color: 'from-emerald-500 to-teal-500',
-        featured: true,
-        caseStudy: true,
-        problemKey: 'projWondersheetsProblem',
-        forWhomKey: 'projWondersheetsForWhom',
-        // TODO(jmeszaros): add real metric into projWondersheetsOutcome if available
-        outcomeKey: 'projWondersheetsOutcome',
-        defensibleKey: 'projWondersheetsDefensible',
-    },
 
     /* ---------- Web Apps ---------- */
     {
@@ -137,6 +134,18 @@ const projects = [
         featured: true,
     },
     {
+        id: 'trackwell',
+        category: 'webapp',
+        titleKey: 'projTrackwellTitle',
+        descKey: 'projTrackwellDesc',
+        href: 'https://trackwell.eu',
+        domain: 'trackwell.eu',
+        techStack: ['Astro', 'Svelte', 'PDF pipeline'],
+        icon: faHeartPulse,
+        color: 'from-violet-500 to-purple-600',
+        featured: true,
+    },
+    {
         id: 'konvertalo',
         category: 'webapp',
         titleKey: 'business7Title',
@@ -158,6 +167,18 @@ const projects = [
     },
 
     /* ---------- Websites ---------- */
+    {
+        id: 'wondersheets',
+        category: 'website',
+        titleKey: 'projWondersheetsTitle',
+        descKey: 'projWondersheetsDesc',
+        href: 'https://wondersheets.eu',
+        domain: 'wondersheets.eu',
+        techStack: ['Astro', 'Webshop', '8 languages'],
+        icon: faTableCellsLarge,
+        color: 'from-emerald-500 to-teal-500',
+        featured: true,
+    },
     {
         id: 'hazepitesikalauz',
         category: 'website',
@@ -190,6 +211,18 @@ const projects = [
         techStack: ['React', 'Tailwind', 'Vite'],
         icon: faCode,
         color: 'from-blue-500 to-cyan-500',
+        isGithub: true,
+    },
+    {
+        id: 'lab-saas-playbook',
+        category: 'lab',
+        titleKey: 'projPlaybookTitle',
+        descKey: 'projPlaybookDesc',
+        actionKey: 'projPlaybookAction',
+        href: 'https://github.com/monooleate/saas-playbook',
+        techStack: ['SaaS', 'Field guide', 'Open source'],
+        icon: faBook,
+        color: 'from-slate-500 to-gray-700',
         isGithub: true,
     },
     {
@@ -268,6 +301,17 @@ const projects = [
         techStack: ['React', 'Chemistry'],
         icon: faFlask,
         color: 'from-teal-500 to-emerald-500',
+    },
+    {
+        id: 'lab-group-testing',
+        category: 'lab',
+        titleKey: 'portfolio9',
+        descKey: 'portfolio9Intro',
+        actionKey: 'portfolio9Action',
+        route: '/projects/group-testing',
+        techStack: ['React', 'Math', 'SVG'],
+        icon: faWineBottle,
+        color: 'from-red-500 to-rose-600',
     },
 ];
 
@@ -460,12 +504,12 @@ function ProjectCard({ project, lang, className = '' }) {
                             {project.links.map((l) => (
                                 <a
                                     key={l.href}
-                                    href={l.href}
+                                    href={(lang === 'hu' && l.hrefHu) || l.href}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className={`inline-flex items-center gap-1 hover:underline ${l.primary ? 'font-semibold' : 'font-medium'}`}
                                 >
-                                    {l.label}
+                                    {l.labelKey ? <FormattedMessage id={l.labelKey} /> : l.label}
                                     <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-[10px]" />
                                 </a>
                             ))}

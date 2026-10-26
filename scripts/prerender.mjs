@@ -1,6 +1,6 @@
-// Build-time prerender: emits per-language static HTML (/en, /hu) with the
-// positioning headings + meta + JSON-LD baked into the raw HTML, so AI and
-// search crawlers see the message without executing JavaScript.
+// Build-time prerender: emits per-language static HTML (/en, /hu, and every
+// /:lang/projects/* page) with headings + meta + JSON-LD baked into the raw
+// HTML, so AI and search crawlers see the content without executing JavaScript.
 //
 // Zero dependencies. Runs after `vite build` (see package.json "build").
 // Reads the real i18n catalogs + config so the static copy can't drift
@@ -21,7 +21,7 @@ const messages = {
   hu: JSON.parse(readFileSync(resolve(root, 'src/lang/hu.json'), 'utf8')),
 };
 
-const { SITE_URL, seoMeta, personLd, serviceLd, colleaguesLd } = await import(
+const { SITE_URL, SITE_NAME, seoMeta, projectPages, buildLdGraph } = await import(
   pathToFileURL(resolve(root, 'src/config/seoContent.js')).href
 );
 const { competenciesEng, competenciesHun } = await import(
@@ -40,82 +40,113 @@ const escHtml = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escAttr = (s) => escHtml(s).replace(/"/g, '&quot;');
 const jsonLdSafe = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c');
+// i18n messages may carry react-intl rich-text tags (<b>, <sup>, <sub>):
+// escape everything, then let exactly those tags through as real markup.
+const escRich = (s) => escHtml(s).replace(/&lt;(\/?)(b|sup|sub)&gt;/g, '<$1$2>');
+const stripRich = (s) => String(s).replace(/<\/?(b|sup|sub)>/g, '');
 
 // Featured case studies shown in the static fallback (title + problem + outcome).
 const FEATURED = [
   { t: 'projOperexTitle', p: 'projOperexProblem', o: 'projOperexOutcome' },
   { t: 'projCutoptimTitle', p: 'projCutoptimProblem', o: 'projCutoptimOutcome' },
   { t: 'projGrabitTitle', p: 'projGrabitProblem', o: 'projGrabitOutcome' },
-  { t: 'projWondersheetsTitle', p: 'projWondersheetsProblem', o: 'projWondersheetsOutcome' },
   { t: 'business1Title', p: 'projSeotudasProblem', o: 'projSeotudasOutcome' },
 ];
 
-function buildHead(lang) {
-  const m = seoMeta[lang];
-  const url = `${SITE_URL}/${lang}`;
-  const ld = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'WebSite',
-        url: SITE_URL,
-        name: 'János Mészáros — Industrial Software & Applied AI',
-        description: personLd.description[lang],
-        inLanguage: ['en', 'hu'],
-      },
-      {
-        '@type': 'Person',
-        '@id': `${SITE_URL}/#person`,
-        name: personLd.name,
-        url,
-        jobTitle: personLd.jobTitle[lang],
-        description: personLd.description[lang],
-        knowsAbout: personLd.knowsAbout,
-        sameAs: personLd.sameAs,
-        knows: colleaguesLd.map((c) => ({ '@id': c.id })),
-      },
-      {
-        '@type': 'Service',
-        name: serviceLd.name[lang],
-        description: serviceLd.description[lang],
-        serviceType: serviceLd.serviceType,
-        areaServed: serviceLd.areaServed,
-        provider: { '@type': 'Person', name: personLd.name, url: SITE_URL },
-      },
-      ...colleaguesLd.map((c) => ({
-        '@type': 'Person',
-        '@id': c.id,
-        name: c.name,
-        url: c.url,
-        jobTitle: c.jobTitle[lang],
-        sameAs: c.sameAs,
-      })),
-    ],
-  };
+// <head> SEO block. `path` is language-agnostic after the language segment
+// ('' for the homepage, '/projects/x' for a sub-page).
+function buildHead({ lang, path, title, description, keywords, ld }) {
+  const url = `${SITE_URL}/${lang}${path}`;
+  // Homepage x-default is the language-detecting root; sub-pages default to EN
+  // (matches public/sitemap.xml).
+  const xDefault = path ? `${SITE_URL}/en${path}` : `${SITE_URL}/`;
+  const ogLocale = seoMeta[lang].ogLocale;
 
   return [
-    `<title>${escHtml(m.title)}</title>`,
-    `<meta name="description" content="${escAttr(m.description)}" />`,
-    `<meta name="keywords" content="${escAttr(m.keywords.join(','))}" />`,
+    `<title>${escHtml(title)}</title>`,
+    `<meta name="description" content="${escAttr(description)}" />`,
+    keywords && `<meta name="keywords" content="${escAttr(keywords.join(','))}" />`,
     `<link rel="canonical" href="${url}" />`,
-    `<link rel="alternate" href="${SITE_URL}/en" hreflang="en" />`,
-    `<link rel="alternate" href="${SITE_URL}/hu" hreflang="hu" />`,
-    `<link rel="alternate" href="${SITE_URL}/" hreflang="x-default" />`,
+    `<link rel="alternate" href="${SITE_URL}/en${path}" hreflang="en" />`,
+    `<link rel="alternate" href="${SITE_URL}/hu${path}" hreflang="hu" />`,
+    `<link rel="alternate" href="${xDefault}" hreflang="x-default" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:title" content="${escAttr(m.title)}" />`,
-    `<meta property="og:description" content="${escAttr(m.description)}" />`,
-    `<meta property="og:site_name" content="János Mészáros — Industrial Software &amp; Applied AI" />`,
-    `<meta property="og:locale" content="${m.ogLocale}" />`,
+    `<meta property="og:title" content="${escAttr(title)}" />`,
+    `<meta property="og:description" content="${escAttr(description)}" />`,
+    `<meta property="og:site_name" content="${escAttr(SITE_NAME)}" />`,
+    `<meta property="og:locale" content="${ogLocale}" />`,
     `<meta property="og:image" content="${SITE_URL}/profile.webp" />`,
     `<meta property="og:image:width" content="400" />`,
     `<meta property="og:image:height" content="400" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="twitter:title" content="${escAttr(m.title)}" />`,
-    `<meta name="twitter:description" content="${escAttr(m.description)}" />`,
+    `<meta name="twitter:title" content="${escAttr(title)}" />`,
+    `<meta name="twitter:description" content="${escAttr(description)}" />`,
     `<meta name="twitter:image" content="${SITE_URL}/profile.webp" />`,
     `<script id="ld-json" type="application/ld+json">${jsonLdSafe(ld)}</script>`,
-  ].join('\n    ');
+  ].filter(Boolean).join('\n    ');
+}
+
+function buildHomeHead(lang) {
+  const m = seoMeta[lang];
+  return buildHead({
+    lang, path: '', title: m.title, description: m.description, keywords: m.keywords,
+    ld: buildLdGraph(lang),
+  });
+}
+
+// Title format mirrors LayoutForProjects' ProjectsSEO: "<page> | <name>".
+function projectMeta(lang, slug) {
+  const t = messages[lang];
+  if (!slug) {
+    return { title: `${t.navProjects} | ${t.myName}`, description: t.portfolioIntro, type: 'CollectionPage' };
+  }
+  const cfg = projectPages[slug];
+  return {
+    title: `${stripRich(t[cfg.titleKey])} | ${t.myName}`,
+    description: stripRich(t[cfg.descKey]),
+    type: cfg.ldType || 'WebPage',
+    about: cfg.about,
+  };
+}
+
+function buildProjectHead(lang, slug) {
+  const path = slug ? `/projects/${slug}` : '/projects';
+  const m = projectMeta(lang, slug);
+  return buildHead({
+    lang, path, title: m.title, description: m.description,
+    ld: buildLdGraph(lang, {
+      url: `${SITE_URL}/${lang}${path}`, name: m.title, description: m.description,
+      type: m.type, about: m.about,
+    }),
+  });
+}
+
+// Static fallback for a project page: title, description, optional body
+// copy, and real internal links (projects index ↔ project pages).
+function buildProjectContent(lang, slug) {
+  const t = messages[lang];
+  const parts = [];
+  parts.push(`<p class="eyebrow"><a href="/${lang}/projects" style="color:inherit">${escHtml(t.navProjects)}</a></p>`);
+
+  if (!slug) {
+    parts.push(`<h1>${escHtml(t.navProjects)}</h1>`);
+    parts.push(`<p class="sub">${escHtml(t.portfolioIntro)}</p>`);
+    for (const [s, cfg] of Object.entries(projectPages)) {
+      parts.push(`<h3><a href="/${lang}/projects/${s}" style="color:inherit">${escRich(t[cfg.titleKey])}</a></h3>`);
+      parts.push(`<p>${escRich(t[cfg.descKey])}</p>`);
+    }
+  } else {
+    const cfg = projectPages[slug];
+    parts.push(`<h1>${escRich(t[cfg.titleKey])}</h1>`);
+    parts.push(`<p class="sub">${escRich(t[cfg.descKey])}</p>`);
+    for (const [tag, key] of cfg.body || []) {
+      if (!(key in t)) throw new Error(`[prerender] missing i18n key "${key}" (${lang}) for project "${slug}"`);
+      parts.push(`<${tag}>${escRich(t[key])}</${tag}>`);
+    }
+  }
+  parts.push(`<p><a href="/${lang}" style="color:#93c5fd">${escHtml(t.myName)}</a></p>`);
+  return `<div id="ssr-fallback"><div class="wrap">${parts.join('')}</div></div>`;
 }
 
 function buildContent(lang) {
@@ -172,11 +203,18 @@ function buildContent(lang) {
   return `<div id="ssr-fallback"><div class="wrap">${parts.join('')}</div></div>`;
 }
 
-function render(template, lang) {
+function render(template, lang, head, content) {
+  // Function replacements: `$` in the content must not be read as a
+  // replacement pattern.
   return template
     .replace(/<html lang="[^"]*">/, `<html lang="${lang}">`)
-    .replace(/<!--SEO-->[\s\S]*?<!--\/SEO-->/, `<!--SEO-->\n    ${buildHead(lang)}\n    <!--/SEO-->`)
-    .replace(/<!--SSR-->[\s\S]*?<!--\/SSR-->/, `<!--SSR-->${buildContent(lang)}<!--/SSR-->`);
+    .replace(/<!--SEO-->[\s\S]*?<!--\/SEO-->/, () => `<!--SEO-->\n    ${head}\n    <!--/SEO-->`)
+    .replace(/<!--SSR-->[\s\S]*?<!--\/SSR-->/, () => `<!--SSR-->${content}<!--/SSR-->`);
+}
+
+function writePage(relDir, html) {
+  mkdirSync(resolve(dist, relDir), { recursive: true });
+  writeFileSync(resolve(dist, relDir, 'index.html'), html);
 }
 
 // --- Read template (built by Vite) and verify the markers survived the build ---
@@ -192,13 +230,20 @@ for (const marker of ['<!--SEO-->', '<!--/SEO-->', '<!--SSR-->', '<!--/SSR-->'])
 }
 
 // --- Emit per-language files + an English root (x-default / SPA fallback) ---
-const enHtml = render(template, 'en');
-const huHtml = render(template, 'hu');
+// Project pages get their own static HTML too; Netlify serves an existing
+// file before the `/* /index.html 200` SPA fallback, so crawlers see each
+// page's own title/canonical instead of the homepage's.
+let count = 0;
+for (const lang of ['en', 'hu']) {
+  writePage(lang, render(template, lang, buildHomeHead(lang), buildContent(lang)));
+  count++;
+  for (const slug of [null, ...Object.keys(projectPages)]) {
+    const dir = slug ? `${lang}/projects/${slug}` : `${lang}/projects`;
+    writePage(dir, render(template, lang, buildProjectHead(lang, slug), buildProjectContent(lang, slug)));
+    count++;
+  }
+}
+// root "/" and SPA fallback → English homepage
+writeFileSync(templatePath, render(template, 'en', buildHomeHead('en'), buildContent('en')));
 
-mkdirSync(resolve(dist, 'en'), { recursive: true });
-mkdirSync(resolve(dist, 'hu'), { recursive: true });
-writeFileSync(resolve(dist, 'en/index.html'), enHtml);
-writeFileSync(resolve(dist, 'hu/index.html'), huHtml);
-writeFileSync(templatePath, enHtml); // root "/" and SPA fallback → English
-
-console.log('[prerender] wrote dist/index.html, dist/en/index.html, dist/hu/index.html');
+console.log(`[prerender] wrote dist/index.html + ${count} per-language pages (home, projects index, ${Object.keys(projectPages).length} projects)`);

@@ -148,6 +148,16 @@ export const productsLd = [
     },
   },
   {
+    id: 'https://joboptim.com/#software',
+    name: 'JobOptim',
+    url: 'https://joboptim.com',
+    applicationCategory: 'BusinessApplication',
+    description: {
+      en: 'Online work log for contractors: snap photos and dictate on-site, entries compile into a report, and the client follows progress via a link or QR code. From the makers of CutOptim.',
+      hu: 'Online munkanapló kivitelezőknek: fotózz és diktálj a munkán, a bejegyzésekből riport áll össze, a megrendelő linken vagy QR-kóddal követi a haladást. A CutOptim készítőitől.',
+    },
+  },
+  {
     id: 'https://grabtheslot.com/#software',
     name: 'GrabTheSlot',
     url: 'https://grabtheslot.com',

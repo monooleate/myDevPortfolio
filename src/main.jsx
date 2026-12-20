@@ -24,8 +24,8 @@ const RedirectBasedOnBrowserLanguage = () => {
 
   useEffect(() => {
     const browserLanguage = navigator.language;
-      if (browserLanguage.includes('hu')) navigate('/hu', { replace: true });
-      else navigate('/en', { replace: true });
+      if (browserLanguage.includes('hu')) navigate('/hu/', { replace: true });
+      else navigate('/en/', { replace: true });
     }, []);
 
     return null;

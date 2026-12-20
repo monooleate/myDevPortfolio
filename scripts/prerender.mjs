@@ -56,10 +56,10 @@ const FEATURED = [
 // <head> SEO block. `path` is language-agnostic after the language segment
 // ('' for the homepage, '/projects/x' for a sub-page).
 function buildHead({ lang, path, title, description, keywords, ld }) {
-  const url = `${SITE_URL}/${lang}${path}`;
+  const url = `${SITE_URL}/${lang}${path}/`;
   // Homepage x-default is the language-detecting root; sub-pages default to EN
   // (matches public/sitemap.xml).
-  const xDefault = path ? `${SITE_URL}/en${path}` : `${SITE_URL}/`;
+  const xDefault = `${SITE_URL}/en${path}/`;
   const ogLocale = seoMeta[lang].ogLocale;
 
   return [
@@ -67,8 +67,8 @@ function buildHead({ lang, path, title, description, keywords, ld }) {
     `<meta name="description" content="${escAttr(description)}" />`,
     keywords && `<meta name="keywords" content="${escAttr(keywords.join(','))}" />`,
     `<link rel="canonical" href="${url}" />`,
-    `<link rel="alternate" href="${SITE_URL}/en${path}" hreflang="en" />`,
-    `<link rel="alternate" href="${SITE_URL}/hu${path}" hreflang="hu" />`,
+    `<link rel="alternate" href="${SITE_URL}/en${path}/" hreflang="en" />`,
+    `<link rel="alternate" href="${SITE_URL}/hu${path}/" hreflang="hu" />`,
     `<link rel="alternate" href="${xDefault}" hreflang="x-default" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:url" content="${url}" />`,
@@ -116,7 +116,7 @@ function buildProjectHead(lang, slug) {
   return buildHead({
     lang, path, title: m.title, description: m.description,
     ld: buildLdGraph(lang, {
-      url: `${SITE_URL}/${lang}${path}`, name: m.title, description: m.description,
+      url: `${SITE_URL}/${lang}${path}/`, name: m.title, description: m.description,
       type: m.type, about: m.about,
     }),
   });
@@ -127,13 +127,13 @@ function buildProjectHead(lang, slug) {
 function buildProjectContent(lang, slug) {
   const t = messages[lang];
   const parts = [];
-  parts.push(`<p class="eyebrow"><a href="/${lang}/projects" style="color:inherit">${escHtml(t.navProjects)}</a></p>`);
+  parts.push(`<p class="eyebrow"><a href="/${lang}/projects/" style="color:inherit">${escHtml(t.navProjects)}</a></p>`);
 
   if (!slug) {
     parts.push(`<h1>${escHtml(t.navProjects)}</h1>`);
     parts.push(`<p class="sub">${escHtml(t.portfolioIntro)}</p>`);
     for (const [s, cfg] of Object.entries(projectPages)) {
-      parts.push(`<h3><a href="/${lang}/projects/${s}" style="color:inherit">${escRich(t[cfg.titleKey])}</a></h3>`);
+      parts.push(`<h3><a href="/${lang}/projects/${s}/" style="color:inherit">${escRich(t[cfg.titleKey])}</a></h3>`);
       parts.push(`<p>${escRich(t[cfg.descKey])}</p>`);
     }
   } else {
@@ -145,7 +145,7 @@ function buildProjectContent(lang, slug) {
       parts.push(`<${tag}>${escRich(t[key])}</${tag}>`);
     }
   }
-  parts.push(`<p><a href="/${lang}" style="color:#93c5fd">${escHtml(t.myName)}</a></p>`);
+  parts.push(`<p><a href="/${lang}/" style="color:#93c5fd">${escHtml(t.myName)}</a></p>`);
   return `<div id="ssr-fallback"><div class="wrap">${parts.join('')}</div></div>`;
 }
 

@@ -357,9 +357,9 @@ function ProjectCard({ project, lang, className = '' }) {
     const isInternal = !!project.route;
     const isDiscuss = !project.href && !project.route && !hasLinks; // e.g. OPEREX — no public URL yet
     const href = isInternal
-        ? `/${lang}${project.route}`
+        ? `/${lang}${project.route}/`
         : isDiscuss
-            ? `/${lang}#contact`
+            ? `/${lang}/#contact`
             : project.href;
     const target = (isInternal || isDiscuss) ? undefined : '_blank';
     const rel = (isInternal || isDiscuss) ? undefined : 'noopener noreferrer';

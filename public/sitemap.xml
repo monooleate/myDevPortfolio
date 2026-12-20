@@ -4,176 +4,176 @@
 
   <!-- ====== Landing pages ====== -->
   <url>
-    <loc>https://jmeszaros.dev/en</loc>
+    <loc>https://jmeszaros.dev/en/</loc>
     <lastmod>2026-04-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/"/>
   </url>
 
   <url>
-    <loc>https://jmeszaros.dev/hu</loc>
+    <loc>https://jmeszaros.dev/hu/</loc>
     <lastmod>2026-04-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/"/>
   </url>
 
   <!-- ====== Project sub-pages (lab demos with their own canonical) ====== -->
   <url>
-    <loc>https://jmeszaros.dev/en/projects/pathfinder</loc>
+    <loc>https://jmeszaros.dev/en/projects/pathfinder/</loc>
     <lastmod>2026-04-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/pathfinder"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/pathfinder"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/pathfinder"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/pathfinder/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/pathfinder/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/pathfinder/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/pathfinder</loc>
+    <loc>https://jmeszaros.dev/hu/projects/pathfinder/</loc>
     <lastmod>2026-04-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/pathfinder"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/pathfinder"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/pathfinder"/>
-  </url>
-
-  <url>
-    <loc>https://jmeszaros.dev/en/projects/weather</loc>
-    <lastmod>2026-04-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/weather"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/weather"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/weather"/>
-  </url>
-  <url>
-    <loc>https://jmeszaros.dev/hu/projects/weather</loc>
-    <lastmod>2026-04-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/weather"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/weather"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/weather"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/pathfinder/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/pathfinder/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/pathfinder/"/>
   </url>
 
   <url>
-    <loc>https://jmeszaros.dev/en/projects/markdown</loc>
+    <loc>https://jmeszaros.dev/en/projects/weather/</loc>
     <lastmod>2026-04-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/markdown"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/markdown"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/markdown"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/weather/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/weather/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/weather/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/markdown</loc>
+    <loc>https://jmeszaros.dev/hu/projects/weather/</loc>
     <lastmod>2026-04-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/markdown"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/markdown"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/markdown"/>
-  </url>
-
-  <url>
-    <loc>https://jmeszaros.dev/en/projects/colors</loc>
-    <lastmod>2026-04-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/colors"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/colors"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/colors"/>
-  </url>
-  <url>
-    <loc>https://jmeszaros.dev/hu/projects/colors</loc>
-    <lastmod>2026-04-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/colors"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/colors"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/colors"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/weather/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/weather/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/weather/"/>
   </url>
 
   <url>
-    <loc>https://jmeszaros.dev/en/projects/calculator</loc>
+    <loc>https://jmeszaros.dev/en/projects/markdown/</loc>
     <lastmod>2026-04-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/calculator"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/calculator"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/calculator"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/markdown/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/markdown/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/markdown/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/calculator</loc>
+    <loc>https://jmeszaros.dev/hu/projects/markdown/</loc>
     <lastmod>2026-04-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/calculator"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/calculator"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/calculator"/>
-  </url>
-
-  <url>
-    <loc>https://jmeszaros.dev/en/projects/pomodoro</loc>
-    <lastmod>2026-04-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/pomodoro"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/pomodoro"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/pomodoro"/>
-  </url>
-  <url>
-    <loc>https://jmeszaros.dev/hu/projects/pomodoro</loc>
-    <lastmod>2026-04-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/pomodoro"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/pomodoro"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/pomodoro"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/markdown/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/markdown/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/markdown/"/>
   </url>
 
   <url>
-    <loc>https://jmeszaros.dev/en/projects/molecular</loc>
+    <loc>https://jmeszaros.dev/en/projects/colors/</loc>
     <lastmod>2026-04-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/molecular"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/molecular"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/molecular"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/colors/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/colors/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/colors/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/molecular</loc>
+    <loc>https://jmeszaros.dev/hu/projects/colors/</loc>
     <lastmod>2026-04-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/molecular"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/molecular"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/molecular"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/colors/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/colors/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/colors/"/>
   </url>
 
   <url>
-    <loc>https://jmeszaros.dev/en/projects/group-testing</loc>
+    <loc>https://jmeszaros.dev/en/projects/calculator/</loc>
+    <lastmod>2026-04-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/calculator/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/calculator/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/calculator/"/>
+  </url>
+  <url>
+    <loc>https://jmeszaros.dev/hu/projects/calculator/</loc>
+    <lastmod>2026-04-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/calculator/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/calculator/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/calculator/"/>
+  </url>
+
+  <url>
+    <loc>https://jmeszaros.dev/en/projects/pomodoro/</loc>
+    <lastmod>2026-04-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/pomodoro/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/pomodoro/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/pomodoro/"/>
+  </url>
+  <url>
+    <loc>https://jmeszaros.dev/hu/projects/pomodoro/</loc>
+    <lastmod>2026-04-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/pomodoro/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/pomodoro/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/pomodoro/"/>
+  </url>
+
+  <url>
+    <loc>https://jmeszaros.dev/en/projects/molecular/</loc>
+    <lastmod>2026-04-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/molecular/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/molecular/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/molecular/"/>
+  </url>
+  <url>
+    <loc>https://jmeszaros.dev/hu/projects/molecular/</loc>
+    <lastmod>2026-04-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/molecular/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/molecular/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/molecular/"/>
+  </url>
+
+  <url>
+    <loc>https://jmeszaros.dev/en/projects/group-testing/</loc>
     <lastmod>2026-10-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/group-testing"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/group-testing"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/group-testing"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/group-testing/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/group-testing/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/group-testing/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/group-testing</loc>
+    <loc>https://jmeszaros.dev/hu/projects/group-testing/</loc>
     <lastmod>2026-10-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/group-testing"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/group-testing"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/group-testing"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/group-testing/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/group-testing/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/group-testing/"/>
   </url>
 
 </urlset>

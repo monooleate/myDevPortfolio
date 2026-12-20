@@ -195,6 +195,7 @@
     "weatherSearchCity": "Search for a city",
     "weatherSearchCityDesc": "Enter a city name above to see the current weather and forecast.",
     "weatherError": "Something went wrong",
+    "weatherAbout": "A small React demo that queries the OpenWeatherMap API: type a city name to see current conditions (temperature, feels-like, humidity, wind, pressure, visibility, cloud cover, sunrise and sunset), an hourly outlook for today and a 5-day forecast. Built to practise async data fetching, error and empty states, and a responsive layout.",
 
     "pomoTitle": "Pomodoro Timer",
     "pomoSubtitle": "Stay focused with the Pomodoro Technique",
@@ -238,6 +239,7 @@
     "mdCopied": "Copied!",
     "mdMarkdown": "Markdown",
     "mdPreview": "Preview",
+    "mdAbout": "A live Markdown editor built in React: the editor is on one side and the rendered HTML preview updates on every keystroke on the other. It supports headings, emphasis, lists, links, code blocks and tables, and the generated HTML can be copied with one click. A compact exercise in parsing text to markup safely and keeping the preview in sync.",
 
     "mazeDescription": "Description",
     "mazeTitle": "Path-Finding Algorithms",

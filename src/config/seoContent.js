@@ -188,8 +188,8 @@ export const productsLd = [
 //   body:               optional [tag, i18nKey] pairs for the static fallback
 export const projectPages = {
   pathfinder: { titleKey: 'mazeTitle',    descKey: 'mazeBfsDesc' },
-  weather:    { titleKey: 'weatherTitle', descKey: 'weatherIntro' },
-  markdown:   { titleKey: 'mdTitle',      descKey: 'mdSubtitle' },
+  weather:    { titleKey: 'weatherTitle', descKey: 'weatherIntro', body: [['p', 'weatherAbout']] },
+  markdown:   { titleKey: 'mdTitle',      descKey: 'mdSubtitle', body: [['p', 'mdAbout']] },
   colors:     { titleKey: 'colorTitle',   descKey: 'colorSubtitle' },
   calculator: { titleKey: 'calcTitle',    descKey: 'calcSubtitle' },
   pomodoro:   { titleKey: 'pomoTitle',    descKey: 'pomoSubtitle' },
@@ -234,7 +234,7 @@ export function buildLdGraph(lang, page) {
       '@type': 'Person',
       '@id': `${SITE_URL}/#person`,
       name: personLd.name,
-      url: `${SITE_URL}/${l}`,
+      url: `${SITE_URL}/${l}/`,
       jobTitle: personLd.jobTitle[l],
       description: personLd.description[l],
       knowsAbout: personLd.knowsAbout,

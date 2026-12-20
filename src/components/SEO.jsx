@@ -13,14 +13,11 @@ export default function SEO({ title, description, type = 'website', keywords = [
     const baseUrl = SITE_URL;
     const ld = currentLang === 'hu' ? 'hu' : 'en';
 
-    // Normalize pathname: strip trailing slash (except for root) so canonical
-    // always matches a single, deduplicated URL form. This prevents the GSC
-    // "Duplicate without user-selected canonical" issue between /en and /en/.
+    // Final (200) URL form is the trailing-slash one: Netlify serves the
+    // prerendered dist/<path>/index.html and 301s the slash-less form. Canonical,
+    // hreflang and og:url must all use that exact URL.
     const rawPath = location.pathname || '/';
-    const normalizedPath =
-        rawPath !== '/' && rawPath.endsWith('/')
-            ? rawPath.replace(/\/+$/, '')
-            : rawPath;
+    const normalizedPath = rawPath.endsWith('/') ? rawPath : `${rawPath}/`;
 
     const currentUrl = `${baseUrl}${normalizedPath}`;
     const altUrl = currentUrl.replace(`/${currentLang}`, `/${altLang}`);
@@ -59,7 +56,7 @@ export default function SEO({ title, description, type = 'website', keywords = [
             {/* Hreflang */}
             <link rel="alternate" href={currentUrl} hrefLang={currentLang} />
             <link rel="alternate" href={altUrl} hrefLang={altLang} />
-            <link rel="alternate" href={`${baseUrl}/`} hrefLang="x-default" />
+            <link rel="alternate" href={`${baseUrl}/en${normalizedPath.slice(currentLang.length + 1)}`} hrefLang="x-default" />
 
             {/* Open Graph */}
             <meta property="og:type" content={type} />

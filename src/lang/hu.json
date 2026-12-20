@@ -195,6 +195,7 @@
     "weatherSearchCity": "Keress egy várost",
     "weatherSearchCityDesc": "Adj meg egy városnevet az aktuális időjárás és előrejelzés megtekintéséhez.",
     "weatherError": "Hiba történt",
+    "weatherAbout": "Egy kis React-demó, amely az OpenWeatherMap API-t kérdezi le: egy városnév beírása után látható az aktuális időjárás (hőmérséklet, hőérzet, páratartalom, szél, légnyomás, látótávolság, felhőzet, napkelte és napnyugta), a mai nap órás előrejelzése és az 5 napos előrejelzés. Aszinkron adatlekérés, hiba- és üres állapotok és reszponzív elrendezés gyakorlására készült.",
 
     "pomoTitle": "Pomodoro Időzítő",
     "pomoSubtitle": "Maradj fókuszban a Pomodoro technikával",
@@ -238,6 +239,7 @@
     "mdCopied": "Másolva!",
     "mdMarkdown": "Markdown",
     "mdPreview": "Előnézet",
+    "mdAbout": "Élő Markdown-szerkesztő Reactben: az egyik oldalon a szerkesztő, a másikon a megjelenített HTML-előnézet, amely minden leütésre frissül. Támogatja a címsorokat, kiemeléseket, listákat, linkeket, kódblokkokat és táblázatokat, a generált HTML pedig egy kattintással másolható. Rövid gyakorlat a szöveg biztonságos markup-pá alakítására és az előnézet szinkronban tartására.",
 
     "mazeDescription": "Leírás",
     "mazeTitle": "Útkereső algoritmusok",

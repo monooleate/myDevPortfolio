@@ -9,8 +9,8 @@ export default function NavlinkForLayout() {
   const currentLang = lang || 'en';
 
   const navigation = [
-    { id: 'navHome', defaultName: 'Home', href: `/${currentLang}`, icon: faHome },
-    { id: 'navContact', defaultName: 'Contact', href: `/${currentLang}#contact`, icon: faPaperPlane },
+    { id: 'navHome', defaultName: 'Home', href: `/${currentLang}/`, icon: faHome },
+    { id: 'navContact', defaultName: 'Contact', href: `/${currentLang}/#contact`, icon: faPaperPlane },
   ];
 
   return (

@@ -7,13 +7,11 @@ https://www.jmeszaros.dev/*    https://jmeszaros.dev/:splat    301!
 http://www.jmeszaros.dev/*     https://jmeszaros.dev/:splat    301!
 http://jmeszaros.dev/*         https://jmeszaros.dev/:splat    301!
 
-# IMPORTANT: do NOT add `/en/ → /en` style trailing-slash strip rules here.
-# Netlify's internal request normalization will collide with our rule and
-# create a redirect loop (`/en` 301→ `/en` 301→ ... — confirmed live with
-# `curl -I`). The trailing-slash deduplication is handled at runtime via
-# `<link rel="canonical">` in src/components/SEO.jsx, which strips the
-# trailing slash before publishing the canonical URL. Google honors that
-# canonical signal and merges the duplicates without us forcing 301s.
+# IMPORTANT: do NOT add `/en/ -> /en` (or the reverse) rules here. Netlify serves the
+# prerendered dist/<path>/index.html at the SLASH URL and itself 301s the slash-less
+# form; an explicit rule collides with that and loops. The slash URL is the final
+# 200 URL, so canonical / hreflang / sitemap / internal links all use it
+# (see SEO.jsx, scripts/prerender.mjs, public/sitemap.xml).
 
 # --- SPA fallback (must remain last) ---
 /*                             /index.html                      200

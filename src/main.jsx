@@ -16,6 +16,8 @@ const Calculator = lazy(() => import('./components/projects/Calculator/Calculato
 const PomodoroTimer = lazy(() => import('./components/projects/PomodoroTimer/PomodoroTimer'))
 const MolecularWeight = lazy(() => import('./components/projects/MolecularWeight/MolecularWeight'))
 const GroupTesting = lazy(() => import('./components/projects/GroupTesting/GroupTesting'))
+const BlackHole = lazy(() => import('./components/projects/BlackHole/BlackHole'))
+const ClayPotBbq = lazy(() => import('./components/projects/ClayPotBbq/ClayPotBbq'))
 const MyDevPortfolio = lazy(() => import('./MyDevPortfolio.jsx'))
 const Portfolio = lazy(() => import('./components/Portfolio'))
 
@@ -97,6 +99,14 @@ const router = createBrowserRouter([
       {
         path:'group-testing',
         element: <GroupTesting />
+      },
+      {
+        path:'black-hole',
+        element: <BlackHole />
+      },
+      {
+        path:'clay-pot-bbq',
+        element: <ClayPotBbq />
       },
     ],
     errorElement: <ErrorPage/>

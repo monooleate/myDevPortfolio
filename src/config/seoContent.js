@@ -133,9 +133,10 @@ export const productsLd = [
     url: 'https://operex.eu',
     applicationCategory: 'BusinessApplication',
     description: {
-      en: 'Modular operations platform for continuous, hazardous-process industrial sites: shift log, permit-to-work, maintenance (CMMS) and shift scheduling, in the cloud or on-prem.',
-      hu: 'Moduláris üzemeltetési platform folyamatos üzemű, veszélyes technológiájú ipari telephelyeknek: műszaknapló, munkavégzési engedély, karbantartás (CMMS) és műszaktervezés, felhőben vagy on-prem.',
+      en: 'Modular operational excellence platform for shift-based industrial sites: shift log, permit-to-work, operations analytics, EHS and training, plus a shift-scheduling API. EU data residency.',
+      hu: 'Moduláris működési kiválósági platform műszakos üzemű ipari telephelyeknek: műszaknapló, munkavégzési engedély, üzemeltetési analitika, EBK és képzés, valamint műszakvezénylő API. EU-s adattárolás.',
     },
+    sameAs: ['https://www.linkedin.com/company/operex-eu', 'https://www.youtube.com/@operexeu'],
   },
   {
     id: 'https://cutoptim.com/#software',
@@ -143,9 +144,10 @@ export const productsLd = [
     url: 'https://cutoptim.com',
     applicationCategory: 'BusinessApplication',
     description: {
-      en: 'Cutting optimizer for 2D sheet, 1D linear and timber stock, with true-shape nesting and an Engine API.',
-      hu: 'Szabásoptimalizáló 2D lap-, 1D szál- és faanyaghoz, valódi alakos nestinggel és Engine API-val.',
+      en: 'Cutting optimizer for 2D sheet, 1D linear and timber stock, with true-shape nesting, an Engine API, official TypeScript, Python and PHP SDKs, and an MCP server for AI assistants.',
+      hu: 'Szabásoptimalizáló 2D lap-, 1D szál- és faanyaghoz, valódi alakos nestinggel, Engine API-val, hivatalos TypeScript, Python és PHP SDK-kal, valamint MCP-szerverrel AI-asszisztensekhez.',
     },
+    sameAs: ['https://www.linkedin.com/company/cutoptim', 'https://www.youtube.com/@CutOptim', 'https://github.com/cutoptim'],
   },
   {
     id: 'https://joboptim.com/#software',
@@ -179,21 +181,44 @@ export const productsLd = [
   },
 ];
 
+// Clay pot BBQ build guides (public/downloads). Built by the cserep-bbq repo,
+// one PDF per version and language.
+export const bbqGuides = {
+  v3: { en: '/downloads/clay-pot-bbq-v3-build-guide.pdf', hu: '/downloads/agyagcserep-bbq-v3-epitesi-utmutato.pdf' },
+  v2: { en: '/downloads/clay-pot-bbq-v2-build-guide.pdf', hu: '/downloads/agyagcserep-bbq-v2-epitesi-utmutato.pdf' },
+};
+
+// Social share image (1200×630), one per page and language. `path` is the part
+// after the language: '' (home), '/projects', '/projects/<slug>'. The files
+// are made by scripts/og-images.mjs (`npm run og`); the prerender fails if one
+// is missing.
+export const OG_SIZE = { width: 1200, height: 630 };
+export function ogImagePath(lang, path = '') {
+  const slug = path.split('/').filter(Boolean).pop() || 'home';
+  return `/og/${lang === 'hu' ? 'hu' : 'en'}-${slug}.jpg`;
+}
+
 // Project sub-pages under /:lang/projects/<slug>. Used by LayoutForProjects
 // (runtime <title>/description) AND scripts/prerender.mjs (static HTML per
 // project, so non-JS crawlers don't get the homepage's canonical). Adding a
 // project? Add it here, or the page ships with duplicate homepage metadata.
 //   titleKey / descKey: i18n keys for <title> and meta description
 //   ldType / about:     optional schema.org page type + topics
-//   body:               optional [tag, i18nKey] pairs for the static fallback
+//   body:               optional entries for the static fallback:
+//                         [tag, i18nKey]            e.g. ['p', 'gtStep1']
+//                         ['row', [key, key, ...]]  a table row as one line
+//                         ['a', i18nKey, href]      a crawlable link (downloads);
+//                                                   href may be { en, hu }
 export const projectPages = {
-  pathfinder: { titleKey: 'mazeTitle',    descKey: 'mazeBfsDesc' },
-  weather:    { titleKey: 'weatherTitle', descKey: 'weatherIntro', body: [['p', 'weatherAbout']] },
-  markdown:   { titleKey: 'mdTitle',      descKey: 'mdSubtitle', body: [['p', 'mdAbout']] },
-  colors:     { titleKey: 'colorTitle',   descKey: 'colorSubtitle' },
-  calculator: { titleKey: 'calcTitle',    descKey: 'calcSubtitle' },
-  pomodoro:   { titleKey: 'pomoTitle',    descKey: 'pomoSubtitle' },
-  molecular:  { titleKey: 'molTitle',     descKey: 'molPlaceholder' },
+  // descKey is the meta description: use the portfolio card copy, which
+  // describes the page, not a UI hint such as an input placeholder.
+  pathfinder: { titleKey: 'mazeTitle',    descKey: 'portfolio2Intro', body: [['p', 'mazeBfsDesc']] },
+  weather:    { titleKey: 'weatherTitle', descKey: 'portfolio3Intro', body: [['p', 'weatherAbout']] },
+  markdown:   { titleKey: 'mdTitle',      descKey: 'portfolio4Intro', body: [['p', 'mdAbout']] },
+  colors:     { titleKey: 'colorTitle',   descKey: 'portfolio5Intro' },
+  calculator: { titleKey: 'calcTitle',    descKey: 'portfolio6Intro' },
+  pomodoro:   { titleKey: 'pomoTitle',    descKey: 'portfolio7Intro' },
+  molecular:  { titleKey: 'molTitle',     descKey: 'portfolio8Intro' },
   'group-testing': {
     titleKey: 'gtTitle',
     descKey: 'gtSubtitle',
@@ -212,6 +237,60 @@ export const projectPages = {
       ['h3', 'gtExtRoundsTitle'], ['p', 'gtExtRoundsText'],
       ['h3', 'gtExtMultiTitle'], ['p', 'gtExtMultiText'],
       ['h3', 'gtExtPoolTitle'], ['p', 'gtExtPoolText'], ['p', 'gtPoolFormula'], ['p', 'gtExtPoolText2'],
+    ],
+  },
+  'black-hole': {
+    titleKey: 'bhTitle',
+    descKey: 'bhSubtitle',
+    ldType: ['WebPage', 'LearningResource'],
+    about: ['Kerr black hole', 'Gravitational lensing', 'Ray tracing', 'General relativity', 'Accretion disk'],
+    body: [
+      ['p', 'bhLead'],
+      ['h2', 'bhAboutTitle'], ['p', 'bhAboutText1'], ['p', 'bhAboutText2'],
+      ['h2', 'bhGuideTitle'],
+      ['p', 'bhGuideSpin'], ['p', 'bhGuideTilt'], ['p', 'bhGuideDist'], ['p', 'bhGuideTemp'],
+      ['p', 'bhGuideBend'], ['p', 'bhGuideShift'], ['p', 'bhGuideGrid'], ['p', 'bhGuideMove'],
+      ['h2', 'bhRaysTitle'], ['p', 'bhRaysText1'], ['p', 'bhRaysText2'], ['p', 'bhRaysText3'],
+      ['h2', 'bhMathTitle'], ['p', 'bhEq1Text'], ['p', 'bhEq2Text'], ['p', 'bhEq3Text'], ['p', 'bhMathNote'],
+      ['h2', 'bhRenderTitle'],
+      ['p', 'bhRender1'], ['p', 'bhRender2'], ['p', 'bhRender3'], ['p', 'bhRender4'], ['p', 'bhRender5'],
+      ['h2', 'bhPaperTitle'], ['p', 'bhPaperCite'], ['p', 'bhPaperIndependent'],
+      ['h2', 'bhSimpleTitle'], ['p', 'bhSimpleText1'], ['p', 'bhSimpleText2'],
+    ],
+  },
+  'clay-pot-bbq': {
+    titleKey: 'bbqTitle',
+    descKey: 'bbqSubtitle',
+    about: ['Clay pot smoker', 'Charcoal barbecue', 'Heat transfer', 'Parametric technical documentation', 'PDF generation'],
+    body: [
+      ['h2', 'bbqDownloadsTitle'],
+      ['a', 'bbqV3Name', bbqGuides.v3], ['p', 'bbqV3Desc'], ['p', 'bbqV3Meta'],
+      ['a', 'bbqV2Name', bbqGuides.v2], ['p', 'bbqV2Desc'], ['p', 'bbqV2Meta'],
+      ['h2', 'bbqAboutTitle'], ['p', 'bbqAboutText1'], ['p', 'bbqAboutText2'],
+      ['h2', 'bbqCompareTitle'],
+      ['row', ['bbqColSpec', 'bbqColV2', 'bbqColV3']],
+      ['row', ['bbqRowStatus', 'bbqV2Status', 'bbqV3Status']],
+      ['row', ['bbqRowPots', 'bbqV2Pots', 'bbqV3Pots']],
+      ['row', ['bbqRowAir', 'bbqV2Air', 'bbqV3Air']],
+      ['row', ['bbqRowHeat', 'bbqV2Heat', 'bbqV3Heat']],
+      ['row', ['bbqRowGap', 'bbqV2Gap', 'bbqV3Gap']],
+      ['row', ['bbqRowLoss', 'bbqV2Loss', 'bbqV3Loss']],
+      ['row', ['bbqRowCharcoal', 'bbqV2Charcoal', 'bbqV3Charcoal']],
+      ['row', ['bbqRowGrate', 'bbqV2Grate', 'bbqV3Grate']],
+      ['row', ['bbqRowSize', 'bbqV2Size', 'bbqV3Size']],
+      ['row', ['bbqRowMass', 'bbqV2Mass', 'bbqV3Mass']],
+      ['row', ['bbqRowPrice', 'bbqV2Price', 'bbqV3Price']],
+      ['h2', 'bbqHowTitle'],
+      ['p', 'bbqHow1'], ['p', 'bbqHow2'], ['p', 'bbqHow3'], ['p', 'bbqHow4'], ['p', 'bbqHow5'],
+      ['h2', 'bbqFixTitle'],
+      ['row', ['bbqColWeak', 'bbqColFix']],
+      ['row', ['bbqWeak1', 'bbqFix1']], ['row', ['bbqWeak2', 'bbqFix2']], ['row', ['bbqWeak3', 'bbqFix3']],
+      ['row', ['bbqWeak4', 'bbqFix4']], ['row', ['bbqWeak5', 'bbqFix5']], ['row', ['bbqWeak6', 'bbqFix6']],
+      ['h2', 'bbqInsideTitle'],
+      ['p', 'bbqInside1'], ['p', 'bbqInside2'], ['p', 'bbqInside3'], ['p', 'bbqInside4'], ['p', 'bbqInside5'],
+      ['h2', 'bbqGenTitle'], ['p', 'bbqGenText'],
+      ['p', 'bbqGen1'], ['p', 'bbqGen2'], ['p', 'bbqGen3'], ['p', 'bbqGen4'], ['p', 'bbqGen5'],
+      ['h2', 'bbqSafetyTitle'], ['p', 'bbqSafetyText'],
     ],
   },
 };
@@ -268,6 +347,7 @@ export function buildLdGraph(lang, page) {
       operatingSystem: 'Web',
       description: p.description[l],
       creator: { '@id': `${SITE_URL}/#person` },
+      ...(p.sameAs && { sameAs: p.sameAs }),
     })));
   }
   if (page) {

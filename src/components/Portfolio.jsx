@@ -20,11 +20,13 @@ import {
     faLayerGroup,
     faClipboardList,
     faWineBottle,
+    faHurricane,
+    faFire,
     faHeartPulse,
     faBook,
 } from '@fortawesome/free-solid-svg-icons';
-import { faGithub } from '@fortawesome/free-brands-svg-icons';
-import { FormattedMessage } from 'react-intl';
+import { faGithub, faLinkedin, faYoutube } from '@fortawesome/free-brands-svg-icons';
+import { FormattedMessage, useIntl } from 'react-intl';
 import { useParams } from 'react-router-dom';
 
 const CATEGORIES = [
@@ -44,17 +46,22 @@ const projects = [
         href: 'https://operex.eu',
         domain: 'operex.eu',
         // Live modules, each linked to its own landing page (HU has its own slugs).
-        // Incident investigation is not live yet, so it is not linked.
+        // Maintenance (CMMS) and incident investigation are not live yet, so they are not linked.
         links: [
             { label: 'operex.eu', href: 'https://operex.eu/', hrefHu: 'https://operex.eu/hu/', primary: true },
             { labelKey: 'operexModShiftLog', href: 'https://operex.eu/shift-log/', hrefHu: 'https://operex.eu/hu/muszaknaplo/' },
             { labelKey: 'operexModPtw', href: 'https://operex.eu/permit-to-work/', hrefHu: 'https://operex.eu/hu/munkavegzesi-engedely/' },
-            { labelKey: 'operexModMaintenance', href: 'https://operex.eu/maintenance/', hrefHu: 'https://operex.eu/hu/karbantartas/' },
-            { labelKey: 'operexModScheduler', href: 'https://operex.eu/shift-scheduler/', hrefHu: 'https://operex.eu/hu/muszaktervezo/' },
+            { labelKey: 'operexModAnalytics', href: 'https://operex.eu/operations-analytics/', hrefHu: 'https://operex.eu/hu/uzemeltetesi-analitika/' },
+            { labelKey: 'operexModEhs', href: 'https://operex.eu/ehs/', hrefHu: 'https://operex.eu/hu/ebk/' },
+            { labelKey: 'operexModTraining', href: 'https://operex.eu/training/', hrefHu: 'https://operex.eu/hu/kepzes/' },
             // Developer API page exists in English only.
             { labelKey: 'operexModApi', href: 'https://operex.eu/engine/shift-scheduling/' },
         ],
-        techStack: ['On-prem', 'Offline-first', 'ISO 45001', 'NIS2'],
+        social: [
+            { site: 'LinkedIn', href: 'https://www.linkedin.com/company/operex-eu' },
+            { site: 'YouTube', href: 'https://www.youtube.com/@operexeu' },
+        ],
+        techStack: ['EU cloud', 'Audit trail', 'ISO 45001', 'NIS2'],
         icon: faClipboardList,
         color: 'from-amber-500 to-orange-600',
         featured: true,
@@ -70,7 +77,20 @@ const projects = [
         titleKey: 'projCutoptimTitle',
         href: 'https://cutoptim.com',
         domain: 'cutoptim.com',
-        techStack: ['Optimization', 'True-shape nesting', 'Engine API'],
+        links: [
+            { label: 'cutoptim.com', href: 'https://cutoptim.com', hrefHu: 'https://cutoptim.com/hu', primary: true },
+            { labelKey: 'cutoptimEngine', href: 'https://cutoptim.com/engine', hrefHu: 'https://cutoptim.com/hu/engine' },
+            // SDK and MCP guides exist in English only.
+            { labelKey: 'cutoptimSdk', href: 'https://github.com/cutoptim' },
+            { labelKey: 'cutoptimMcp', href: 'https://cutoptim.com/engine/reference/guides/mcp' },
+            { labelKey: 'cutoptimConfigurator', href: 'https://cutoptim.com/configurator', hrefHu: 'https://cutoptim.com/hu/konfigurator' },
+        ],
+        social: [
+            { site: 'LinkedIn', href: 'https://www.linkedin.com/company/cutoptim' },
+            { site: 'YouTube', href: 'https://www.youtube.com/@CutOptim' },
+            { site: 'GitHub', href: 'https://github.com/cutoptim' },
+        ],
+        techStack: ['True-shape nesting', 'Engine API', 'TS · Python · PHP SDK', 'MCP'],
         icon: faScissors,
         color: 'from-violet-500 to-fuchsia-500',
         featured: true,
@@ -329,7 +349,31 @@ const projects = [
         icon: faWineBottle,
         color: 'from-red-500 to-rose-600',
     },
+    {
+        id: 'lab-black-hole',
+        category: 'lab',
+        titleKey: 'portfolio10',
+        descKey: 'portfolio10Intro',
+        actionKey: 'portfolio10Action',
+        route: '/projects/black-hole',
+        techStack: ['React', 'three.js', 'GLSL'],
+        icon: faHurricane,
+        color: 'from-blue-500 to-indigo-700',
+    },
+    {
+        id: 'lab-clay-pot-bbq',
+        category: 'lab',
+        titleKey: 'portfolio11',
+        descKey: 'portfolio11Intro',
+        actionKey: 'portfolio11Action',
+        route: '/projects/clay-pot-bbq',
+        techStack: ['Node.js', 'PDFKit', 'MuPDF'],
+        icon: faFire,
+        color: 'from-orange-500 to-red-600',
+    },
 ];
+
+const SOCIAL_ICON = { LinkedIn: faLinkedin, YouTube: faYoutube, GitHub: faGithub };
 
 const CATEGORY_BADGE_LABEL = {
     saas: 'SaaS',
@@ -352,6 +396,7 @@ function CaseStudyField({ labelId, valueId, highlight }) {
 }
 
 function ProjectCard({ project, lang, className = '' }) {
+    const intl = useIntl();
     const [imgError, setImgError] = useState(false);
     const hasLinks = Array.isArray(project.links) && project.links.length > 0;
     const isInternal = !!project.route;
@@ -529,6 +574,23 @@ function ProjectCard({ project, lang, className = '' }) {
                                     <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-[10px]" />
                                 </a>
                             ))}
+                            {project.social?.length > 0 && (
+                                <span className="flex items-center gap-1">
+                                    {project.social.map((s) => (
+                                        <a
+                                            key={s.site}
+                                            href={s.href}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            aria-label={intl.formatMessage({ id: 'projSocialLabel' }, { name: intl.formatMessage({ id: project.titleKey }), site: s.site })}
+                                            title={s.site}
+                                            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-lg text-uni-muted transition-colors hover:bg-uni-palette/10 hover:text-uni-palette"
+                                        >
+                                            <FontAwesomeIcon icon={SOCIAL_ICON[s.site]} />
+                                        </a>
+                                    ))}
+                                </span>
+                            )}
                         </div>
                     ) : project.isGithub ? (
                         <>

@@ -6,7 +6,7 @@
 // Reads the real i18n catalogs + config so the static copy can't drift
 // from the React app.
 
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -21,9 +21,10 @@ const messages = {
   hu: JSON.parse(readFileSync(resolve(root, 'src/lang/hu.json'), 'utf8')),
 };
 
-const { SITE_URL, SITE_NAME, seoMeta, projectPages, buildLdGraph } = await import(
+const { SITE_URL, SITE_NAME, seoMeta, personLd, productsLd, projectPages, buildLdGraph, ogImagePath, OG_SIZE } = await import(
   pathToFileURL(resolve(root, 'src/config/seoContent.js')).href
 );
+const { errorDocument } = await import(pathToFileURL(resolve(root, 'src/errorPages/errorPage.js')).href);
 const { competenciesEng, competenciesHun } = await import(
   pathToFileURL(resolve(root, 'src/config/personalConfig.js')).href
 );
@@ -42,13 +43,16 @@ const escAttr = (s) => escHtml(s).replace(/"/g, '&quot;');
 const jsonLdSafe = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c');
 // i18n messages may carry react-intl rich-text tags (<b>, <sup>, <sub>):
 // escape everything, then let exactly those tags through as real markup.
-const escRich = (s) => escHtml(s).replace(/&lt;(\/?)(b|sup|sub)&gt;/g, '<$1$2>');
-const stripRich = (s) => String(s).replace(/<\/?(b|sup|sub)>/g, '');
+// A bare <a> (its href lives in the component) is dropped, keeping its text.
+const escRich = (s) => escHtml(s)
+  .replace(/&lt;(\/?)(b|sup|sub)&gt;/g, '<$1$2>')
+  .replace(/&lt;\/?a&gt;/g, '');
+const stripRich = (s) => String(s).replace(/<\/?(b|sup|sub|a)>/g, '');
 
 // Featured case studies shown in the static fallback (title + problem + outcome).
 const FEATURED = [
-  { t: 'projOperexTitle', p: 'projOperexProblem', o: 'projOperexOutcome' },
-  { t: 'projCutoptimTitle', p: 'projCutoptimProblem', o: 'projCutoptimOutcome' },
+  { t: 'projOperexTitle', p: 'projOperexProblem', o: 'projOperexOutcome', ld: 'https://operex.eu/#software' },
+  { t: 'projCutoptimTitle', p: 'projCutoptimProblem', o: 'projCutoptimOutcome', ld: 'https://cutoptim.com/#software' },
   { t: 'projGrabitTitle', p: 'projGrabitProblem', o: 'projGrabitOutcome' },
   { t: 'business1Title', p: 'projSeotudasProblem', o: 'projSeotudasOutcome' },
 ];
@@ -61,6 +65,10 @@ function buildHead({ lang, path, title, description, keywords, ld }) {
   // (matches public/sitemap.xml).
   const xDefault = `${SITE_URL}/en${path}/`;
   const ogLocale = seoMeta[lang].ogLocale;
+  const image = ogImagePath(lang, path);
+  if (!existsSync(resolve(root, `public${image}`))) {
+    throw new Error(`[prerender] missing share image public${image} (run "npm run og")`);
+  }
 
   return [
     `<title>${escHtml(title)}</title>`,
@@ -76,13 +84,14 @@ function buildHead({ lang, path, title, description, keywords, ld }) {
     `<meta property="og:description" content="${escAttr(description)}" />`,
     `<meta property="og:site_name" content="${escAttr(SITE_NAME)}" />`,
     `<meta property="og:locale" content="${ogLocale}" />`,
-    `<meta property="og:image" content="${SITE_URL}/profile.webp" />`,
-    `<meta property="og:image:width" content="400" />`,
-    `<meta property="og:image:height" content="400" />`,
+    `<meta property="og:image" content="${SITE_URL}${image}" />`,
+    `<meta property="og:image:width" content="${OG_SIZE.width}" />`,
+    `<meta property="og:image:height" content="${OG_SIZE.height}" />`,
+    `<meta property="og:image:alt" content="${escAttr(title)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${escAttr(title)}" />`,
     `<meta name="twitter:description" content="${escAttr(description)}" />`,
-    `<meta name="twitter:image" content="${SITE_URL}/profile.webp" />`,
+    `<meta name="twitter:image" content="${SITE_URL}${image}" />`,
     `<script id="ld-json" type="application/ld+json">${jsonLdSafe(ld)}</script>`,
   ].filter(Boolean).join('\n    ');
 }
@@ -140,9 +149,20 @@ function buildProjectContent(lang, slug) {
     const cfg = projectPages[slug];
     parts.push(`<h1>${escRich(t[cfg.titleKey])}</h1>`);
     parts.push(`<p class="sub">${escRich(t[cfg.descKey])}</p>`);
-    for (const [tag, key] of cfg.body || []) {
-      if (!(key in t)) throw new Error(`[prerender] missing i18n key "${key}" (${lang}) for project "${slug}"`);
-      parts.push(`<${tag}>${escRich(t[key])}</${tag}>`);
+    for (const [tag, key, href] of cfg.body || []) {
+      const keys = Array.isArray(key) ? key : [key];
+      for (const k of keys) {
+        if (!(k in t)) throw new Error(`[prerender] missing i18n key "${k}" (${lang}) for project "${slug}"`);
+      }
+      if (tag === 'row') {
+        // a table row flattened to one line: "<b>label</b>: cell | cell"
+        const [label, ...cells] = keys.map((k) => escRich(t[k]));
+        parts.push(`<p><b>${label}</b>: ${cells.join(' | ')}</p>`);
+      } else if (tag === 'a') {
+        parts.push(`<p><a href="${escAttr(href[lang] || href)}" style="color:#93c5fd">${escRich(t[key])}</a></p>`);
+      } else {
+        parts.push(`<${tag}>${escRich(t[key])}</${tag}>`);
+      }
     }
   }
   parts.push(`<p><a href="/${lang}/" style="color:#93c5fd">${escHtml(t.myName)}</a></p>`);
@@ -178,7 +198,15 @@ function buildContent(lang) {
     parts.push(`<h3>${escHtml(t[f.t])}</h3>`);
     parts.push(`<p>${escHtml(t.csProblem)}: ${escHtml(t[f.p])}</p>`);
     parts.push(`<p>${escHtml(t.csOutcome)}: ${escHtml(t[f.o])}</p>`);
+    const product = productsLd.find((p) => p.id === f.ld);
+    if (product) {
+      const links = [product.url, ...(product.sameAs || [])];
+      parts.push(`<p>${links.map((u) => `<a href="${escAttr(u)}" rel="noopener" style="color:#93c5fd">${escHtml(u.replace(/^https:\/\/(www\.)?/, ''))}</a>`).join(' · ')}</p>`);
+    }
   }
+  // Crawlable path into the project pages: non-JS crawlers (most AI bots)
+  // only see this fallback, and the projects index links on to every page.
+  parts.push(`<p><a href="/${lang}/projects/" style="color:#93c5fd">${escHtml(t.navProjects)}</a></p>`);
 
   parts.push(`<h2>${escHtml(t.hireMeMain)}</h2>`);
   parts.push(`<p>${escHtml(t.hireMeText)}</p>`);
@@ -229,10 +257,10 @@ for (const marker of ['<!--SEO-->', '<!--/SEO-->', '<!--SSR-->', '<!--/SSR-->'])
   }
 }
 
-// --- Emit per-language files + an English root (x-default / SPA fallback) ---
-// Project pages get their own static HTML too; Netlify serves an existing
-// file before the `/* /index.html 200` SPA fallback, so crawlers see each
-// page's own title/canonical instead of the homepage's.
+// --- Emit per-language files + an English root (x-default) ---
+// Every valid address has its own static HTML. Netlify serves those files
+// first; anything else gets a real 404 (public/_redirects). So a new route
+// must be prerendered here, or it will be a 404 when opened directly.
 let count = 0;
 for (const lang of ['en', 'hu']) {
   writePage(lang, render(template, lang, buildHomeHead(lang), buildContent(lang)));
@@ -243,7 +271,50 @@ for (const lang of ['en', 'hu']) {
     count++;
   }
 }
-// root "/" and SPA fallback → English homepage
+// root "/" → English homepage
 writeFileSync(templatePath, render(template, 'en', buildHomeHead('en'), buildContent('en')));
 
-console.log(`[prerender] wrote dist/index.html + ${count} per-language pages (home, projects index, ${Object.keys(projectPages).length} projects)`);
+// --- Error pages: static, no React needed ---
+for (const code of [404, 500]) {
+  writeFileSync(resolve(dist, `${code}.html`), errorDocument(code, 'en', messages.en));
+  writeFileSync(resolve(dist, `hu/${code}.html`), errorDocument(code, 'hu', messages.hu));
+}
+
+// --- llms.txt (llmstxt.org): a plain-text map of the site for AI assistants.
+// Generated from the same config + i18n as the pages, so it cannot drift.
+function buildLlmsTxt() {
+  const t = messages.en;
+  const one = (s) => stripRich(s).replace(/\s+/g, ' ').trim();
+  const lines = [
+    `# ${SITE_NAME}`,
+    '',
+    `> ${one(personLd.description.en)}`,
+    '',
+    `${one(t.hireMeText)}`,
+    '',
+    'The site is available in English (/en/) and Hungarian (/hu/); every page below has a Hungarian twin at the same path under /hu/.',
+    '',
+    '## Main pages',
+    '',
+    `- [Home](${SITE_URL}/en/): ${one(seoMeta.en.description)}`,
+    `- [Projects](${SITE_URL}/en/projects/): ${one(t.portfolioIntro)}`,
+    '',
+    '## Products',
+    '',
+    ...productsLd.map((p) => `- [${p.name}](${p.url}): ${one(p.description.en)}`),
+    '',
+    '## Lab projects and write-ups',
+    '',
+    ...Object.entries(projectPages).map(([slug, cfg]) =>
+      `- [${one(t[cfg.titleKey])}](${SITE_URL}/en/projects/${slug}/): ${one(t[cfg.descKey])}`),
+    '',
+    '## Profiles',
+    '',
+    ...personLd.sameAs.map((url) => `- ${url}`),
+    '',
+  ];
+  return lines.join('\n');
+}
+writeFileSync(resolve(dist, 'llms.txt'), buildLlmsTxt());
+
+console.log(`[prerender] wrote dist/llms.txt, 404/500 pages, dist/index.html + ${count} per-language pages (home, projects index, ${Object.keys(projectPages).length} projects)`);

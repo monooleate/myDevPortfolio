@@ -13,5 +13,10 @@ http://jmeszaros.dev/*         https://jmeszaros.dev/:splat    301!
 # 200 URL, so canonical / hreflang / sitemap / internal links all use it
 # (see SEO.jsx, scripts/prerender.mjs, public/sitemap.xml).
 
-# --- SPA fallback (must remain last) ---
-/*                             /index.html                      200
+# --- Unknown addresses: a real 404 (must remain last) ---
+# There is deliberately no SPA fallback (`/* /index.html 200`): it answered every
+# mistyped address with the homepage and status 200 (a "soft 404"). Every valid
+# route is prerendered to its own file (scripts/prerender.mjs), and existing
+# files win over these rules.
+/hu/*                          /hu/404.html                     404
+/*                             /404.html                        404

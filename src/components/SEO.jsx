@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Helmet } from 'react-helmet'
 import { useLocation, useParams } from 'react-router-dom';
-import { SITE_URL, SITE_NAME, buildLdGraph } from '../config/seoContent';
+import { SITE_URL, SITE_NAME, buildLdGraph, ogImagePath, OG_SIZE } from '../config/seoContent';
 
 // `page` (optional): { type?, about? } — adds a sub-page node to the JSON-LD
 // graph (name/description/url are filled from the props below).
@@ -20,6 +20,7 @@ export default function SEO({ title, description, type = 'website', keywords = [
     const normalizedPath = rawPath.endsWith('/') ? rawPath : `${rawPath}/`;
 
     const currentUrl = `${baseUrl}${normalizedPath}`;
+    const ogImage = `${baseUrl}${ogImagePath(ld, normalizedPath.slice(currentLang.length + 1))}`;
     const altUrl = currentUrl.replace(`/${currentLang}`, `/${altLang}`);
 
     const structuredData = buildLdGraph(
@@ -66,16 +67,17 @@ export default function SEO({ title, description, type = 'website', keywords = [
             <meta property="og:site_name" content={SITE_NAME} />
             <meta property="og:locale" content={currentLang === 'en' ? 'en_US' : 'hu_HU'} />
             <meta property="og:locale:alternate" content={currentLang === 'en' ? 'hu_HU' : 'en_US'} />
-            <meta property="og:image" content={`${baseUrl}/profile.webp`} />
-            <meta property="og:image:width" content="400" />
-            <meta property="og:image:height" content="400" />
+            <meta property="og:image" content={ogImage} />
+            <meta property="og:image:width" content={String(OG_SIZE.width)} />
+            <meta property="og:image:height" content={String(OG_SIZE.height)} />
+            <meta property="og:image:alt" content={title} />
 
             {/* Twitter */}
             <meta name="twitter:card" content="summary_large_image" />
             <meta name="twitter:creator" content="@janosmeszaros" />
             <meta name="twitter:title" content={title} />
             <meta name="twitter:description" content={description} />
-            <meta name="twitter:image" content={`${baseUrl}/profile.webp`} />
+            <meta name="twitter:image" content={ogImage} />
 
             {/* Structured data (JSON-LD) is injected via useEffect into #ld-json,
                 not here — see the comment above. */}

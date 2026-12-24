@@ -5,7 +5,7 @@
   <!-- ====== Landing pages ====== -->
   <url>
     <loc>https://jmeszaros.dev/en/</loc>
-    <lastmod>2026-04-28</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/"/>
@@ -15,12 +15,32 @@
 
   <url>
     <loc>https://jmeszaros.dev/hu/</loc>
-    <lastmod>2026-04-28</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/"/>
     <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/"/>
+  </url>
+
+  <!-- ====== Projects index ====== -->
+  <url>
+    <loc>https://jmeszaros.dev/en/projects/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/"/>
+  </url>
+  <url>
+    <loc>https://jmeszaros.dev/hu/projects/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/"/>
   </url>
 
   <!-- ====== Project sub-pages (lab demos with their own canonical) ====== -->
@@ -174,6 +194,44 @@
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/group-testing/"/>
     <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/group-testing/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/group-testing/"/>
+  </url>
+
+  <url>
+    <loc>https://jmeszaros.dev/en/projects/black-hole/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/black-hole/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/black-hole/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/black-hole/"/>
+  </url>
+  <url>
+    <loc>https://jmeszaros.dev/hu/projects/black-hole/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/black-hole/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/black-hole/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/black-hole/"/>
+  </url>
+
+  <url>
+    <loc>https://jmeszaros.dev/en/projects/clay-pot-bbq/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/clay-pot-bbq/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/clay-pot-bbq/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/clay-pot-bbq/"/>
+  </url>
+  <url>
+    <loc>https://jmeszaros.dev/hu/projects/clay-pot-bbq/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/clay-pot-bbq/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/clay-pot-bbq/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/clay-pot-bbq/"/>
   </url>
 
 </urlset>

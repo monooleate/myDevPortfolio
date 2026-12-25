@@ -84,6 +84,8 @@ const run = async (expression) => {
 const viewport = (width, height, deviceScaleFactor = 1) => cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile: false });
 const shot = async (format = 'jpeg', quality = 88) => (await cdp('Page.captureScreenshot', { format, quality: format === 'jpeg' ? quality : undefined })).data;
 await cdp('Page.enable');
+// Every page shot is in dark mode; about:blank has no storage, hence the try.
+await cdp('Page.addScriptToEvaluateOnNewDocument', { source: "try { localStorage.setItem('darkMode', 'true'); } catch {}" });
 
 /** Loads the real page in dark mode and returns a screenshot without the site header. */
 async function pageShot(lang, slug, width, height) {
@@ -91,7 +93,6 @@ async function pageShot(lang, slug, width, height) {
   await cdp('Page.navigate', { url: `${base}/${lang}/projects/${slug ? `${slug}/` : ''}` });
   // h1 or main heading rendered = the lazy route has mounted
   for (let i = 0; i < 60 && !(await run(`!!document.querySelector('#root h1, #root h2') && !document.getElementById('ssr-fallback')`)); i++) await sleep(250);
-  await run(`localStorage.setItem('darkMode', 'true'); document.documentElement.classList.add('dark');`);
   await run(`(() => { const s = document.createElement('style'); s.textContent = 'header.fixed, nav.fixed, #root > header, #root > nav, #root > div > header:first-child { visibility: hidden !important }'; document.head.append(s); })()`);
   if (PREPARE[slug]) await run(PREPARE[slug]);
   await sleep(slug === 'black-hole' ? 4000 : 1500);

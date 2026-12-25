@@ -80,7 +80,8 @@ export default function Layout_Project() {
       <ProjectsSEO lang={lang} />
       <Header appliedDark={appliedDark} adjustAppliedDark={adjustAppliedDark} openModal={openModal} />
       <div className="relative top-16 min-h-[88vh] bg-uni-bg">
-        <Outlet />
+        {/* for pages that draw on a canvas and need the theme in JavaScript */}
+        <Outlet context={{ dark: appliedDark }} />
       </div>
       <div className="mt-16 w-full">
         <Footer />

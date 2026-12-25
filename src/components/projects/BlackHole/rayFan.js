@@ -3,7 +3,7 @@
 
 import { horizon, traceEquatorialRay } from './kerrMath';
 
-export function drawRayFan(canvas, spin) {
+export function drawRayFan(canvas, spin, dark) {
   if (!canvas) return;
   const d = Math.min(window.devicePixelRatio || 1, 2);
   const W = canvas.clientWidth;
@@ -24,7 +24,7 @@ export function drawRayFan(canvas, spin) {
     const { pts, caught } = traceEquatorialRay(y, a);
     g.beginPath();
     pts.forEach(([r, p], i) => g[i ? 'lineTo' : 'moveTo'](cx + s * r * Math.cos(p), cy - s * r * Math.sin(p)));
-    g.strokeStyle = caught ? '#46557c' : '#8db8ff';
+    g.strokeStyle = caught ? (dark ? '#46557c' : '#9aa7c4') : (dark ? '#8db8ff' : '#2563eb');
     g.lineWidth = caught ? 1.2 : 1.6;
     g.stroke();
   }

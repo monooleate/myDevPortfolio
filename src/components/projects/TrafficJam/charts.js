@@ -20,13 +20,13 @@ function fit(canvas) {
 }
 
 /** Time runs to the right (now at the right edge), the road runs upwards. */
-export function drawPaths(canvas, ring, rec) {
+export function drawPaths(canvas, ring, rec, dark) {
   const { g, w, h, d } = fit(canvas);
   if (!w || !h) return;
   const X = (t) => w - ((ring.t - t) / SPAN) * w;
   const Y = (x) => h - (x / RING) * h;
 
-  g.strokeStyle = '#ffffff14';
+  g.strokeStyle = dark ? '#ffffff14' : '#12161f1a';
   g.lineWidth = d;
   g.beginPath();
   for (let s = 30; s < SPAN; s += 30) {
@@ -60,7 +60,7 @@ export function drawPaths(canvas, ring, rec) {
   g.lineWidth = 1.5 * d;
   g.lineCap = 'round';
   paths.forEach((line, i) => {
-    g.strokeStyle = css(speedColour(i / STEPS));
+    g.strokeStyle = css(speedColour(i / STEPS, dark));
     g.stroke(line);
   });
 }
@@ -68,8 +68,9 @@ export function drawPaths(canvas, ring, rec) {
 export const MAP = { n0: 6, n1: 32, T0: 0.6, T1: 2 };
 const ROWS = 57;
 
-/** Colour: growth rate of a small ripple. Dark = it dies out, bright = a jam grows. */
-export function drawMap(canvas, params, n) {
+/** Colour: growth rate of a small ripple. Blue = it dies out, hot = a jam grows. */
+export function drawMap(canvas, params, n, dark) {
+  const ink = dark ? '#fff' : '#12161f';
   const { g, w, h, d } = fit(canvas);
   if (!w || !h) return;
   const cols = MAP.n1 - MAP.n0 + 1;
@@ -83,14 +84,14 @@ export function drawMap(canvas, params, n) {
       const r = rate[j][i];
       // full colour at 0.1 /s: the ripple doubles every 7 s
       const f = Math.min(1, r / 0.1);
-      g.fillStyle = r <= 0 ? css([24, 44, 92], 0.55 + Math.max(-0.35, r * 4)) : css(speedColour(0.45 - 0.45 * f), 0.5 + 0.5 * f);
+      g.fillStyle = r <= 0 ? css(dark ? [24, 44, 92] : [150, 182, 246], 0.55 + Math.max(-0.35, r * 4)) : css(speedColour(0.45 - 0.45 * f, dark), 0.5 + 0.5 * f);
       const x0 = Math.round(i * cw);
       const y0 = Math.round(j * ch);
       g.fillRect(x0, y0, Math.round((i + 1) * cw) - x0, Math.round((j + 1) * ch) - y0);
     }
   }
   // the border between the two regions
-  g.strokeStyle = '#fff';
+  g.strokeStyle = ink;
   g.lineWidth = 2 * d;
   g.beginPath();
   for (let j = 0; j < ROWS; j++) {
@@ -106,10 +107,10 @@ export function drawMap(canvas, params, n) {
   const y = ((MAP.T1 - params.T) / (MAP.T1 - MAP.T0)) * h;
   g.beginPath();
   g.arc(x, Math.min(h - 9 * d, Math.max(9 * d, y)), 8 * d, 0, 2 * Math.PI);
-  g.fillStyle = '#0a0d14';
+  g.fillStyle = dark ? '#0a0d14' : '#fff';
   g.fill();
   g.lineWidth = 3 * d;
-  g.strokeStyle = '#fff';
+  g.strokeStyle = ink;
   g.stroke();
 }
 

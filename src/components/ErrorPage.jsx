@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { isRouteErrorResponse, useRouteError } from 'react-router-dom';
-import { errorCss, errorHtml } from '../errorPages/errorPage';
+import { errorCss, errorHtml, applySavedTheme } from '../errorPages/errorPage';
 import Magyar from '../lang/hu.json';
 import English from '../lang/en.json';
 
@@ -19,6 +19,12 @@ export default function ErrorPage() {
 
   let path = window.location.pathname;
   try { path = decodeURI(path); } catch { /* malformed escape: show it as it is */ }
+
+  // The layout that normally sets the theme is not there on this page.
+  useLayoutEffect(() => {
+    applySavedTheme();
+    return () => document.documentElement.classList.remove('light');
+  }, []);
 
   useEffect(() => {
     if (error && !notFound) console.error(error);

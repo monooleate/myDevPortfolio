@@ -4,7 +4,7 @@
   align-items: center;
   min-height: 84vh;
   padding: 1rem;
-  color: var(--color-text);
+  color: rgb(var(--color-text));
 }
 
 .inputs {

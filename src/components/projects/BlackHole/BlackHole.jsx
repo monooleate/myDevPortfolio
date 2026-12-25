@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { horizon, isco } from './kerrMath';
 import { drawRayFan } from './rayFan';
 
-// The page is dark in both site themes: it is a picture of space.
-// Palette: bg #030409, ink #eef3ff, soft #a9b7d6, accent blue-500 (#3b82f6).
+// The live view is a picture of space, so it is black in both themes: full
+// width under the title on the dark page, a framed picture on the light one.
+const THEME = '[--bg:#f5f7fd] [--alt:#e8edf9] [--panel:#ffffff] [--ink:#0b1020] [--soft:#47536f] [--line:#8291b5]'
+  + ' dark:[--bg:#030409] dark:[--alt:#070b16] dark:[--panel:#0b1020] dark:[--ink:#eef3ff] dark:[--soft:#a9b7d6] dark:[--line:#4a5c88]';
 
 const PAPER_URL = 'https://arxiv.org/abs/1502.03808';
 
@@ -30,8 +32,8 @@ const RENDER_STEPS = ['bhRender1', 'bhRender2', 'bhRender3', 'bhRender4', 'bhRen
 
 const WRAP = 'mx-auto max-w-[1240px] px-[clamp(16px,4vw,40px)]';
 const H2 = 'text-[clamp(26px,3.6vw,40px)] font-semibold leading-[1.05] tracking-tight text-balance';
-const SOFT = 'mt-4 max-w-[62ch] text-[#a9b7d6]';
-const BTN = 'min-h-11 cursor-pointer rounded-full border border-[#4a5c88] px-[18px] font-medium text-[#eef3ff] transition-colors hover:border-blue-400 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white aria-pressed:border-blue-500 aria-pressed:bg-blue-500 aria-pressed:text-[#030409]';
+const SOFT = 'mt-4 max-w-[62ch] text-(--soft)';
+const BTN = 'min-h-11 cursor-pointer rounded-full border border-(--line) px-[18px] font-medium text-(--ink) transition-colors hover:border-blue-500 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-(--ink) aria-pressed:border-blue-500 aria-pressed:bg-blue-500 aria-pressed:text-[#030409]';
 // No `block` utility here: it would override the `display: block math` that
 // <math display="block"> needs, and stack every term vertically.
 const MATH = 'mb-3.5 overflow-x-auto overflow-y-hidden py-1.5 text-left text-[1.12rem]';
@@ -42,9 +44,9 @@ const prefersReducedMotion = () =>
 
 // Rich-text tags used inside the bh* i18n messages.
 const rich = {
-  b: (chunks) => <strong className="font-semibold text-[#eef3ff]">{chunks}</strong>,
+  b: (chunks) => <strong className="font-semibold text-(--ink)">{chunks}</strong>,
   a: (chunks) => (
-    <a href={PAPER_URL} target="_blank" rel="noopener noreferrer" className="text-[#eef3ff] underline underline-offset-[3px]">
+    <a href={PAPER_URL} target="_blank" rel="noopener noreferrer" className="text-(--ink) underline underline-offset-[3px]">
       {chunks}
     </a>
   ),
@@ -85,6 +87,7 @@ function Equations() {
 export default function BlackHole() {
   const intl = useIntl();
   const { lang } = useParams();
+  const { dark } = useOutletContext();
   const viewRef = useRef(null);
   const fanRef = useRef(null);
   const pointers = useRef(new Map());
@@ -138,16 +141,16 @@ export default function BlackHole() {
     };
   }, []);
 
-  // Ray diagram: redraw on resize and whenever the spin changes.
+  // Ray diagram: redraw on resize and whenever the spin or the theme changes.
   useEffect(() => {
     const canvas = fanRef.current;
-    const observer = new ResizeObserver(() => drawRayFan(canvas, sim.current.spin));
+    const observer = new ResizeObserver(() => drawRayFan(canvas, sim.current.spin, dark));
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, []);
+  }, [dark]);
   useEffect(() => {
-    drawRayFan(fanRef.current, ui.spin);
-  }, [ui.spin]);
+    drawRayFan(fanRef.current, ui.spin, dark);
+  }, [ui.spin, dark]);
 
   // Wheel zoom needs a non-passive listener (React's onWheel is passive).
   // Only zooms with Ctrl held or the picture focused, so the page still scrolls.
@@ -202,50 +205,54 @@ export default function BlackHole() {
   };
 
   return (
-    <article className="bg-[#030409] text-base leading-[1.6] text-[#eef3ff]">
+    <article className={`${THEME} bg-(--bg) text-base leading-[1.6] text-(--ink)`}>
 
       {/* Live view */}
-      <header className="relative h-[min(82svh,860px)] min-h-[480px] overflow-hidden">
-        <canvas
-          ref={viewRef}
-          tabIndex={0}
-          role="img"
-          aria-label={intl.formatMessage({ id: 'bhCanvasLabel' })}
-          className="absolute inset-0 block h-full w-full cursor-grab touch-pan-y active:cursor-grabbing focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerEnd}
-          onPointerCancel={onPointerEnd}
-          onKeyDown={onKeyDown}
-        />
-        <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-[#030409d9] to-[#03040900] py-[clamp(20px,4vw,40px)]">
+      <header className="dark:relative dark:h-[min(82svh,860px)] dark:min-h-[480px] dark:overflow-hidden">
+        <div className="py-[clamp(20px,4vw,40px)] dark:pointer-events-none dark:absolute dark:inset-x-0 dark:top-0 dark:z-10 dark:bg-gradient-to-b dark:from-[#030409d9] dark:to-[#03040900]">
           <div className={WRAP}>
             <Link
               to={`/${lang}/projects/`}
-              className="pointer-events-auto inline-block py-2 text-[#a9b7d6] underline underline-offset-[3px] hover:text-[#eef3ff]"
+              className="pointer-events-auto inline-block py-2 text-(--soft) underline underline-offset-[3px] hover:text-(--ink)"
             >
               <FormattedMessage id="navProjects" />
             </Link>
             <h1 className="max-w-[18ch] text-[clamp(30px,5vw,52px)] font-semibold leading-[1.05] tracking-tight text-balance">
               <FormattedMessage id="bhTitle" />
             </h1>
-            <p className="mt-3 max-w-[40ch] text-[#a9b7d6]"><FormattedMessage id="bhLead" /></p>
+            <p className="mt-3 max-w-[40ch] text-(--soft)"><FormattedMessage id="bhLead" /></p>
           </div>
         </div>
-        <p role="status" className="absolute inset-x-0 bottom-6 mx-auto max-w-[62ch] px-4 text-center text-[#a9b7d6]">
-          {status === 'loading' && <FormattedMessage id="bhLoading" />}
-          {status === 'error' && <FormattedMessage id="bhError" />}
-        </p>
+        <div className={`${WRAP} pb-[clamp(20px,4vw,40px)] dark:contents`}>
+          <div className="relative h-[min(68svh,760px)] min-h-[360px] overflow-hidden rounded-2xl bg-[#030409] dark:static dark:h-full dark:rounded-none">
+            <canvas
+              ref={viewRef}
+              tabIndex={0}
+              role="img"
+              aria-label={intl.formatMessage({ id: 'bhCanvasLabel' })}
+              className="absolute inset-0 block h-full w-full cursor-grab touch-pan-y active:cursor-grabbing focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerEnd}
+              onPointerCancel={onPointerEnd}
+              onKeyDown={onKeyDown}
+            />
+            <p role="status" className="absolute inset-x-0 bottom-6 mx-auto max-w-[62ch] px-4 text-center text-[#a9b7d6]">
+              {status === 'loading' && <FormattedMessage id="bhLoading" />}
+              {status === 'error' && <FormattedMessage id="bhError" />}
+            </p>
+          </div>
+        </div>
       </header>
 
       {/* Controls */}
-      <section aria-label={intl.formatMessage({ id: 'bhControls' })} className="bg-[#0b1020]">
+      <section aria-label={intl.formatMessage({ id: 'bhControls' })} className="bg-(--panel)">
         <div className={`${WRAP} grid grid-cols-2 gap-x-5 gap-y-3 py-6 md:grid-cols-4 md:gap-x-8 md:gap-y-5`}>
           {SLIDERS.map((s) => (
             <label key={s.key} htmlFor={`bh-${s.key}`} className="block min-w-0 font-medium">
               <span className="flex justify-between gap-2">
                 <FormattedMessage id={s.labelKey} />
-                <output htmlFor={`bh-${s.key}`} className="whitespace-nowrap text-[#a9b7d6] tabular-nums">{display[s.key]}</output>
+                <output htmlFor={`bh-${s.key}`} className="whitespace-nowrap text-(--soft) tabular-nums">{display[s.key]}</output>
               </span>
               <input
                 id={`bh-${s.key}`}
@@ -275,7 +282,7 @@ export default function BlackHole() {
               <FormattedMessage id="bhReset" />
             </button>
           </div>
-          <p className="col-span-full text-[#a9b7d6] tabular-nums">
+          <p className="col-span-full text-(--soft) tabular-nums">
             <FormattedMessage id="bhFacts" values={{ horizon: num(horizon(ui.spin), 2), isco: num(isco(ui.spin), 2) }} />
           </p>
         </div>
@@ -291,7 +298,7 @@ export default function BlackHole() {
           </div>
           <div className="min-w-0">
             <h2 className={H2}><FormattedMessage id="bhGuideTitle" /></h2>
-            <ul className="mt-4 max-w-[62ch] space-y-2.5 text-[#a9b7d6]">
+            <ul className="mt-4 max-w-[62ch] space-y-2.5 text-(--soft)">
               {GUIDE.map((key) => (
                 <li key={key}><FormattedMessage id={key} values={rich} /></li>
               ))}
@@ -302,7 +309,7 @@ export default function BlackHole() {
       </section>
 
       {/* Ray diagram */}
-      <section aria-labelledby="bh-rays" className="bg-[#070b16] py-[clamp(48px,8vw,96px)]">
+      <section aria-labelledby="bh-rays" className="bg-(--alt) py-[clamp(48px,8vw,96px)]">
         <div className={`${WRAP} grid grid-cols-1 items-center gap-x-14 gap-y-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]`}>
           <div className="min-w-0">
             <h2 id="bh-rays" className={H2}><FormattedMessage id="bhRaysTitle" /></h2>
@@ -320,7 +327,7 @@ export default function BlackHole() {
       </section>
 
       {/* Equations */}
-      <section aria-labelledby="bh-maths" className="bg-[#1a47b8] py-[clamp(48px,8vw,96px)]">
+      <section aria-labelledby="bh-maths" className="bg-[#1a47b8] text-[#eef3ff] py-[clamp(48px,8vw,96px)]">
         <div className={WRAP}>
           <h2 id="bh-maths" className={H2}><FormattedMessage id="bhMathTitle" /></h2>
           <Equations />
@@ -332,7 +339,7 @@ export default function BlackHole() {
       <section aria-labelledby="bh-render" className="py-[clamp(48px,8vw,96px)]">
         <div className={WRAP}>
           <h2 id="bh-render" className={H2}><FormattedMessage id="bhRenderTitle" /></h2>
-          <ul className="mt-6 grid grid-cols-1 gap-x-14 gap-y-5 text-[#a9b7d6] md:grid-cols-2">
+          <ul className="mt-6 grid grid-cols-1 gap-x-14 gap-y-5 text-(--soft) md:grid-cols-2">
             {RENDER_STEPS.map((key) => (
               <li key={key} className="max-w-[62ch]"><FormattedMessage id={key} values={rich} /></li>
             ))}
@@ -341,7 +348,7 @@ export default function BlackHole() {
       </section>
 
       {/* Source + caveats */}
-      <section className="bg-[#070b16] py-[clamp(48px,8vw,88px)]">
+      <section className="bg-(--alt) py-[clamp(48px,8vw,88px)]">
         <div className={`${WRAP} grid grid-cols-1 gap-x-14 gap-y-10 md:grid-cols-2`}>
           <div className="min-w-0">
             <h2 className={H2}><FormattedMessage id="bhPaperTitle" /></h2>

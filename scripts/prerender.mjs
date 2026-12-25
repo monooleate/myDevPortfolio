@@ -46,7 +46,7 @@ const jsonLdSafe = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c');
 // A bare <a> (its href lives in the component) is dropped, keeping its text.
 const escRich = (s) => escHtml(s)
   .replace(/&lt;(\/?)(b|sup|sub)&gt;/g, '<$1$2>')
-  .replace(/&lt;\/?a&gt;/g, '');
+  .replace(/&lt;\/?(a|idm|ring|smart)&gt;/g, '');
 const stripRich = (s) => String(s).replace(/<\/?(b|sup|sub|a)>/g, '');
 
 // Featured case studies shown in the static fallback (title + problem + outcome).

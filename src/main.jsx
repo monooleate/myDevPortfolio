@@ -18,6 +18,7 @@ const MolecularWeight = lazy(() => import('./components/projects/MolecularWeight
 const GroupTesting = lazy(() => import('./components/projects/GroupTesting/GroupTesting'))
 const BlackHole = lazy(() => import('./components/projects/BlackHole/BlackHole'))
 const TrafficJam = lazy(() => import('./components/projects/TrafficJam/TrafficJam'))
+const GameOfLife = lazy(() => import('./components/projects/GameOfLife/GameOfLife'))
 const ClayPotBbq = lazy(() => import('./components/projects/ClayPotBbq/ClayPotBbq'))
 const MyDevPortfolio = lazy(() => import('./MyDevPortfolio.jsx'))
 const Portfolio = lazy(() => import('./components/Portfolio'))
@@ -108,6 +109,10 @@ const router = createBrowserRouter([
       {
         path:'traffic-jam',
         element: <TrafficJam />
+      },
+      {
+        path:'game-of-life',
+        element: <GameOfLife />
       },
       {
         path:'clay-pot-bbq',

@@ -38,7 +38,7 @@ const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const ACCENT = {
   home: '#3b82f6', projects: '#3b82f6', pathfinder: '#a855f7', weather: '#0ea5e9', markdown: '#10b981',
   colors: '#f97316', calculator: '#6366f1', pomodoro: '#f43f5e', molecular: '#14b8a6',
-  'group-testing': '#ef4444', 'black-hole': '#3b82f6', 'traffic-jam': '#ffc44d', 'clay-pot-bbq': '#f97316',
+  'group-testing': '#ef4444', 'black-hole': '#3b82f6', 'traffic-jam': '#ffc44d', 'game-of-life': '#7be495', 'clay-pot-bbq': '#f97316',
 };
 
 // Something worth looking at in the screenshot (runs in the page).
@@ -149,6 +149,15 @@ async function art(lang, slug) {
     await viewport(1200, 630, 1.5);
     await sleep(1200);
     return `<img class="full" src="data:image/png;base64,${await shot('png')}">`;
+  }
+  if (slug === 'game-of-life') {
+    // the field after its word has come alive, dimmed on the title's side
+    await pageShot(lang, slug, 1200, 1100);
+    await run(`(() => { const c = document.querySelector('canvas');
+      c.style.cssText = 'position:fixed;inset:0;width:1200px;height:630px;z-index:99999'; document.body.append(c); })()`);
+    await viewport(1200, 630, 1.5);
+    await sleep(9000);
+    return `<img class="full" src="data:image/png;base64,${await shot('png')}"><div class="shade" style="background:linear-gradient(90deg,#051318f5 0,#051318e0 45%,#05131800 80%)"></div>`;
   }
   if (slug === 'clay-pot-bbq') {
     // the cover drawing of the V3 guide (no labels)

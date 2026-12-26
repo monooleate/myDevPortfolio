@@ -235,6 +235,25 @@
   </url>
 
   <url>
+    <loc>https://jmeszaros.dev/en/projects/game-of-life/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/game-of-life/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/game-of-life/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/game-of-life/"/>
+  </url>
+  <url>
+    <loc>https://jmeszaros.dev/hu/projects/game-of-life/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/game-of-life/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/game-of-life/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/game-of-life/"/>
+  </url>
+
+  <url>
     <loc>https://jmeszaros.dev/en/projects/clay-pot-bbq/</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>

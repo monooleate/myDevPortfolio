@@ -2,7 +2,7 @@ import { Outlet, useParams, useLocation } from "react-router-dom";
 import { useEffect, useState, useContext } from 'react';
 import { useIntl } from 'react-intl';
 import { appliedConfig } from "../../config/dataConfig";
-import { projectPages } from "../../config/seoContent";
+import { pageMeta, projectPages } from "../../config/seoContent";
 import { Context } from "../LanguageWrapper";
 import Magyar from '../../lang/hu.json';
 import English from '../../lang/en.json';
@@ -12,8 +12,8 @@ import Footer from './FooterForLayout'
 import CertificatesModal from '../CertificatesModal'
 import SEO from '../SEO'
 
-// Per-project title/description keys live in config/seoContent.js
-// (projectPages), shared with the build-time prerender.
+// Titles and descriptions live in config/seoContent.js (pageMeta), shared with
+// the build-time prerender.
 function ProjectsSEO({ lang }) {
   const intl = useIntl();
   const location = useLocation();
@@ -21,12 +21,7 @@ function ProjectsSEO({ lang }) {
   const slug = location.pathname.split('/').filter(Boolean).pop();
   const cfg = projectPages[slug];
 
-  const title = cfg
-    ? `${intl.formatMessage({ id: cfg.titleKey })} | ${intl.formatMessage({ id: 'myName' })}`
-    : `${intl.formatMessage({ id: 'navProjects', defaultMessage: 'Projects' })} | ${intl.formatMessage({ id: 'myName' })}`;
-  const description = cfg
-    ? intl.formatMessage({ id: cfg.descKey })
-    : intl.formatMessage({ id: 'portfolioIntro' });
+  const { title, description } = pageMeta(lang, cfg && slug, (id) => intl.formatMessage({ id }));
 
   const page = { type: cfg?.ldType || (cfg ? 'WebPage' : 'CollectionPage'), about: cfg?.about };
   return <SEO title={title} description={description} lang={lang} page={page} />;

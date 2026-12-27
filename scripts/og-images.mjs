@@ -38,7 +38,9 @@ const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const ACCENT = {
   home: '#3b82f6', projects: '#3b82f6', pathfinder: '#a855f7', weather: '#0ea5e9', markdown: '#10b981',
   colors: '#f97316', calculator: '#6366f1', pomodoro: '#f43f5e', molecular: '#14b8a6',
-  'group-testing': '#ef4444', 'black-hole': '#3b82f6', 'traffic-jam': '#ffc44d', 'game-of-life': '#7be495', 'clay-pot-bbq': '#f97316',
+  'group-testing': '#ef4444', 'black-hole': '#3b82f6', 'traffic-jam': '#ffc44d', 'game-of-life': '#7be495',
+  'factory-line': '#ff8a3d', 'cutting-stock': '#b79bff', 'meat-stall': '#ff8a50', 'metronomes': '#f472b6', 'turing-patterns': '#f5b84a', 'ant-colony': '#a3e635',
+  'clay-pot-bbq': '#f97316',
 };
 
 // Something worth looking at in the screenshot (runs in the page).
@@ -48,6 +50,17 @@ const PREPARE = {
   molecular: `(() => { const i = document.querySelector('main input, input[type=text], input'); if (!i) return;
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'C8H10N4O2'); i.dispatchEvent(new Event('input', { bubbles: true }));
     setTimeout(() => i.form?.requestSubmit(), 200); })()`,
+};
+
+// Lab pages: what to click first, which element to show and where, and how long to let it run.
+const press = (n) => `document.querySelectorAll('article button')[${n}].click();`;
+const LAB = {
+  'factory-line': { ready: `${press(1)} [...document.querySelectorAll('article button')].find((b) => /^10\\s/.test(b.textContent)).click();`, css: 'left:500px;top:70px;width:690px;height:500px', wait: 9000 },
+  'cutting-stock': { ready: `[...document.querySelectorAll('article section button')].find((b) => /^(Let it run|Indulhat)/.test(b.textContent)).click();`, pick: `[...document.querySelectorAll('article svg')].filter((s) => !s.querySelector('[role=button]') && s.clientWidth > 200).pop()`, css: 'left:560px;top:40px;width:750px;height:550px', wait: 5000 },
+  'meat-stall': { ready: `const i = document.querySelector('article input[type=range]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, i.max * 0.42); i.dispatchEvent(new Event('input', { bubbles: true }));`, css: 'left:600px;top:20px;width:600px;height:590px', wait: 800 },
+  metronomes: { css: 'left:560px;top:30px;width:680px;height:570px', wait: 1500 },
+  'turing-patterns': { css: 'left:0;top:0;width:1200px;height:630px', wait: 7000, shade: true },
+  'ant-colony': { css: 'left:540px;top:125px;width:680px;height:381px', wait: 9000 },
 };
 
 // ---- minimal DevTools client -------------------------------------------------
@@ -159,6 +172,20 @@ async function art(lang, slug) {
     await sleep(9000);
     return `<img class="full" src="data:image/png;base64,${await shot('png')}"><div class="shade" style="background:linear-gradient(90deg,#051318f5 0,#051318e0 45%,#05131800 80%)"></div>`;
   }
+  if (LAB[slug]) {
+    // only the picture of the lab page, beside the title or faded out under it
+    const { ready, pick, css, wait, shade } = LAB[slug];
+    await pageShot(lang, slug, 1200, 900);
+    const bg = await run(`(() => { ${ready || ''}
+      const bg = getComputedStyle(document.querySelector('article')).getPropertyValue('--bg').trim();
+      const root = document.querySelector('article'), e = ${pick || "document.querySelector('article canvas')"};
+      const b = document.createElement('div'); b.style.cssText = 'position:fixed;inset:0;z-index:99998;background:' + bg;
+      root.append(b, e); e.style.cssText = 'position:fixed;max-width:none;margin:0;border-radius:0;z-index:99999;${css}';
+      return bg; })()`);
+    await viewport(1200, 630, 1.5);
+    await sleep(wait);
+    return `<img class="full" src="data:image/png;base64,${await shot('png')}">${shade ? `<div class="shade" style="background:linear-gradient(90deg,${bg} 0,${bg} 46%,${bg}00 70%)"></div>` : ''}`;
+  }
   if (slug === 'clay-pot-bbq') {
     // the cover drawing of the V3 guide (no labels)
     return `<div class="draw"><img src="${dataUrl('scripts/assets/clay-pot-bbq-v3.png', 'image/png')}" style="height:560px"></div>`;
@@ -194,6 +221,7 @@ try {
 } finally {
   await send('Browser.close').catch(() => {});
   await sleep(500);
-  rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+  // Chrome may still hold a file for a moment; a leftover temp folder must not hide a real error
+  try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch (e) { console.warn(`[og] temp folder left: ${e.path}`); }
 }
 process.exit(0);

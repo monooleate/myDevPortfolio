@@ -19,6 +19,12 @@ const GroupTesting = lazy(() => import('./components/projects/GroupTesting/Group
 const BlackHole = lazy(() => import('./components/projects/BlackHole/BlackHole'))
 const TrafficJam = lazy(() => import('./components/projects/TrafficJam/TrafficJam'))
 const GameOfLife = lazy(() => import('./components/projects/GameOfLife/GameOfLife'))
+const FactoryLine = lazy(() => import('./components/projects/FactoryLine/FactoryLine'))
+const CuttingStock = lazy(() => import('./components/projects/CuttingStock/CuttingStock'))
+const MeatHeat = lazy(() => import('./components/projects/MeatHeat/MeatHeat'))
+const Metronomes = lazy(() => import('./components/projects/Metronomes/Metronomes'))
+const TuringPatterns = lazy(() => import('./components/projects/TuringPatterns/TuringPatterns'))
+const AntColony = lazy(() => import('./components/projects/AntColony/AntColony'))
 const ClayPotBbq = lazy(() => import('./components/projects/ClayPotBbq/ClayPotBbq'))
 const MyDevPortfolio = lazy(() => import('./MyDevPortfolio.jsx'))
 const Portfolio = lazy(() => import('./components/Portfolio'))
@@ -113,6 +119,30 @@ const router = createBrowserRouter([
       {
         path:'game-of-life',
         element: <GameOfLife />
+      },
+      {
+        path:'factory-line',
+        element: <FactoryLine />
+      },
+      {
+        path:'cutting-stock',
+        element: <CuttingStock />
+      },
+      {
+        path:'meat-stall',
+        element: <MeatHeat />
+      },
+      {
+        path:'metronomes',
+        element: <Metronomes />
+      },
+      {
+        path:'turing-patterns',
+        element: <TuringPatterns />
+      },
+      {
+        path:'ant-colony',
+        element: <AntColony />
       },
       {
         path:'clay-pot-bbq',

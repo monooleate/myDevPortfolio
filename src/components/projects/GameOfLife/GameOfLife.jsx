@@ -26,7 +26,7 @@ const DIGIT = `${PRESS} h-11 w-full max-w-11 rounded-lg tabular-nums`;
 const media = (query) => typeof window !== 'undefined' && window.matchMedia?.(query).matches;
 const rich = {
   b: (chunks) => <strong className="font-semibold text-(--ink)">{chunks}</strong>,
-  wiki: (chunks) => <a href={WIKI} target="_blank" rel="noopener noreferrer" className={`text-(--ink) underline underline-offset-[3px] ${FOCUS}`}>{chunks}</a>,
+  wiki: (chunks) => <a href={WIKI} target="_blank" rel="nofollow noopener noreferrer" className={`text-(--ink) underline underline-offset-[3px] ${FOCUS}`}>{chunks}</a>,
 };
 
 // The board lives outside React: the animation loop changes it many times a

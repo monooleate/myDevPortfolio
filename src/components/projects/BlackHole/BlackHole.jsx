@@ -46,7 +46,7 @@ const prefersReducedMotion = () =>
 const rich = {
   b: (chunks) => <strong className="font-semibold text-(--ink)">{chunks}</strong>,
   a: (chunks) => (
-    <a href={PAPER_URL} target="_blank" rel="noopener noreferrer" className="text-(--ink) underline underline-offset-[3px]">
+    <a href={PAPER_URL} target="_blank" rel="nofollow noopener noreferrer" className="text-(--ink) underline underline-offset-[3px]">
       {chunks}
     </a>
   ),

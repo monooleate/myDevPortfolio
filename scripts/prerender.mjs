@@ -21,7 +21,7 @@ const messages = {
   hu: JSON.parse(readFileSync(resolve(root, 'src/lang/hu.json'), 'utf8')),
 };
 
-const { SITE_URL, SITE_NAME, seoMeta, personLd, productsLd, projectPages, buildLdGraph, ogImagePath, OG_SIZE } = await import(
+const { SITE_URL, SITE_NAME, seoMeta, personLd, productsLd, projectPages, pageMeta, META_MAX, buildLdGraph, ogImagePath, OG_SIZE } = await import(
   pathToFileURL(resolve(root, 'src/config/seoContent.js')).href
 );
 const { errorDocument } = await import(pathToFileURL(resolve(root, 'src/errorPages/errorPage.js')).href);
@@ -43,10 +43,10 @@ const escAttr = (s) => escHtml(s).replace(/"/g, '&quot;');
 const jsonLdSafe = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c');
 // i18n messages may carry react-intl rich-text tags (<b>, <sup>, <sub>):
 // escape everything, then let exactly those tags through as real markup.
-// A bare <a> (its href lives in the component) is dropped, keeping its text.
+// Every other tag (links whose href lives in the component) is dropped, keeping its text.
 const escRich = (s) => escHtml(s)
   .replace(/&lt;(\/?)(b|sup|sub)&gt;/g, '<$1$2>')
-  .replace(/&lt;\/?(a|idm|ring|smart|wiki|jam)&gt;/g, '');
+  .replace(/&lt;\/?[a-z]+&gt;/g, '');
 const stripRich = (s) => String(s).replace(/<\/?(b|sup|sub|a)>/g, '');
 
 // Featured case studies shown in the static fallback (title + problem + outcome).
@@ -59,7 +59,14 @@ const FEATURED = [
 
 // <head> SEO block. `path` is language-agnostic after the language segment
 // ('' for the homepage, '/projects/x' for a sub-page).
+const metaSeen = new Map(); // every page needs its own title and description
 function buildHead({ lang, path, title, description, keywords, ld }) {
+  for (const [kind, text] of Object.entries({ title, description })) {
+    if (text.length >= META_MAX[kind]) throw new Error(`[prerender] ${kind} of /${lang}${path} has ${text.length} characters, must be under ${META_MAX[kind]}`);
+    const other = metaSeen.get(text);
+    if (other && other !== lang + path) throw new Error(`[prerender] /${lang}${path} and /${other} have the same ${kind}`);
+    metaSeen.set(text, lang + path);
+  }
   const url = `${SITE_URL}/${lang}${path}/`;
   // Homepage x-default is the language-detecting root; sub-pages default to EN
   // (matches public/sitemap.xml).
@@ -104,18 +111,12 @@ function buildHomeHead(lang) {
   });
 }
 
-// Title format mirrors LayoutForProjects' ProjectsSEO: "<page> | <name>".
 function projectMeta(lang, slug) {
-  const t = messages[lang];
-  if (!slug) {
-    return { title: `${t.navProjects} | ${t.myName}`, description: t.portfolioIntro, type: 'CollectionPage' };
-  }
   const cfg = projectPages[slug];
   return {
-    title: `${stripRich(t[cfg.titleKey])} | ${t.myName}`,
-    description: stripRich(t[cfg.descKey]),
-    type: cfg.ldType || 'WebPage',
-    about: cfg.about,
+    ...pageMeta(lang, slug, (id) => stripRich(messages[lang][id])),
+    type: cfg?.ldType || (cfg ? 'WebPage' : 'CollectionPage'),
+    about: cfg?.about,
   };
 }
 

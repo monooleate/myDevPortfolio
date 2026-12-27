@@ -51,7 +51,7 @@ const prefersReducedMotion = () =>
 const toParams = ({ v0, T, a }) => ({ v0: v0 / KMH, T, a });
 
 const link = (href) => function SourceLink(chunks) {
-  return <a href={href} target="_blank" rel="noopener noreferrer" className={`text-(--ink) underline underline-offset-[3px] ${FOCUS}`}>{chunks}</a>;
+  return <a href={href} target="_blank" rel="nofollow noopener noreferrer" className={`text-(--ink) underline underline-offset-[3px] ${FOCUS}`}>{chunks}</a>;
 };
 const rich = {
   b: (chunks) => <strong className="font-semibold text-(--ink)">{chunks}</strong>,

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BENCHMARKS, ERAS, GRAIN, PER_SECOND, inYear, whenBorn, whenDead, younger, yearOf } from './people.js';
+import { BENCHMARKS, END, ERAS, GRAIN, PER_SECOND, inYear, whenBorn, mixAhead, stillAlive, whenDead, younger, yearOf } from './people.js';
 import { GLASS, createSand, findTop, halfWidth } from './sand.js';
 
 const near = (a, b, rel) => assert.ok(Math.abs(a - b) <= Math.abs(b) * rel + 1e-6, `${a} is not near ${b}`);
@@ -15,7 +15,7 @@ test('every benchmark of the source comes back', () => {
 
 test('year -> births -> year is the same year, and the dead only grow', () => {
   let last = -1;
-  for (const year of [-150000, -60000, -20000, -3000, -500, 400, 1300, 1700, 1800, 1914, 1985, 2015, 2026.9]) {
+  for (const year of [-150000, -60000, -20000, -3000, -500, 400, 1300, 1700, 1800, 1914, 1985, 2015, 2026.9, 2050, 2099, 2130]) {
     const s = inYear(year);
     assert.ok(Math.abs(whenBorn(s.born).year - year) < 0.01 + Math.abs(year) * 1e-6);
     assert.ok(Math.abs(whenDead(s.dead) - year) < 1 + Math.abs(year) * 1e-3);
@@ -44,12 +44,36 @@ test('ages and dates', () => {
   near(yearOf(new Date(2026, 6, 2)), 2026.5, 1e-5);
 });
 
+test('the future: today\'s people pass, and the parts add up', () => {
+  const today = inYear(2027);
+  // the UN's own age groups: those of 2027 still there in 2032, 2042, 2052, 2092 (billion)
+  for (const [years, left] of [[5, 8.05], [15, 7.332], [25, 6.487], [65, 2.37]]) near(stillAlive(years) * 8.369, left, 0.001);
+  let last = 1;
+  for (let y = 0.5; y <= END - 2027; y += 0.5) {
+    const s = stillAlive(y);
+    const then = inYear(2027 + y);
+    assert.ok(s <= last && s >= 0);
+    // nobody is counted twice: today's people are part of the living, and those who died are part of the dead
+    assert.ok(s * today.alive <= then.alive);
+    assert.ok((1 - s) * today.alive <= (then.dead - today.dead) * 1.02);
+    last = s;
+  }
+  assert.equal(last, 0);
+  const left = (y) => (stillAlive(y - 2027) * today.alive) / GRAIN;
+  assert.ok(left(2136) > 0.5 && left(2138) < 0.5); // the last grain falls around 2137, as the page says
+  assert.ok(left(2064) * 2 > inYear(2064).alive / GRAIN && left(2070) * 2 < inYear(2070).alive / GRAIN); // a minority from about 2067
+  const mix = mixAhead(today, 16);
+  assert.ok(mix.every((p) => p >= 0 && p <= 1) && mix[0] > 0.9 && mix[15] < 0.01);
+  near((mix.reduce((a, b) => a + b, 0) / 16) * (inYear(END).dead - today.dead), today.alive, 0.01);
+});
+
 const sand = createSand();
 
 test('there is room for everybody, one cell for one grain', () => {
   const now = inYear(2027);
   assert.ok(sand.room.low > (now.dead / GRAIN) * 1.1);
   assert.ok(sand.room.top > now.alive / GRAIN);
+  assert.ok(sand.room.low > (inYear(END).dead / GRAIN) * 1.05);
   let low = 0;
   let top = 0;
   const seen = new Set();

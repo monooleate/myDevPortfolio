@@ -17,6 +17,10 @@ uniform vec2 res, mid, cam, mine;
 uniform float scale, dead, alive, time, dark, grain;
 uniform vec3 bg;
 uniform float eras[4];
+// ahead: 0 = today or the past, 1 = the future, where today's people get a colour of
+// their own. still: how many of them are left above. turn … last: the sand that falls
+// from now on, mix: the share of today's people in it.
+uniform float ahead, still, turn, last, mixed[16];
 const vec2 G = vec2(${f(GLASS.w)}, ${f(GLASS.h)});
 const float NX = ${f(GLASS.x)}, NY = ${f(GLASS.neck)}, BULB = ${f(GLASS.bulb)}, HALF = ${f(GLASS.half)}, HOLE = ${f(GLASS.hole)};
 
@@ -33,6 +37,11 @@ vec3 tone(float n){
   c = mix(c, vec3(.88,.545,.24), smoothstep(eras[1],eras[2],n));
   c = mix(c, vec3(.945,.695,.35), smoothstep(eras[2],eras[3],n));
   return mix(c, vec3(1.,.86,.58), smoothstep(eras[3],eras[3]+13000.,n));
+}
+// today's people, and those born after them
+vec3 later(bool ours, float h){
+  if(dark>.5) return ours ? mix(vec3(.12,.50,.60), vec3(.45,.84,.85), h) : mix(vec3(.66,.58,.56), vec3(.93,.86,.80), h);
+  return ours ? mix(vec3(.02,.36,.43), vec3(.10,.56,.60), h) : mix(vec3(.70,.60,.56), vec3(.88,.79,.72), h);
 }
 void main(){
   vec2 px = vec2(gl_FragCoord.x, res.y-gl_FragCoord.y);
@@ -82,16 +91,21 @@ void main(){
       isSand = true;
       float seam = 1.;
       for(int i=0;i<4;i++) seam = min(seam, .58+.42*smoothstep(120.,420.,abs(n-eras[i])));
+      vec3 hue = tone(n);
+      if(ahead>0. && n>turn){
+        seam = min(seam, .5+.5*smoothstep(120.,420.,n-turn));
+        hue = mix(hue, later(hash(vec2(cell)+13.1)<mixed[int(clamp((n-turn)/(last-turn)*16.,0.,15.))], h2), ahead);
+      }
       float l = (.70+.52*h1)*seam*(.50+.50*smoothstep(0.,48.,edge));
       l *= 1.+.34*exp(-(dead-n)/1500.);
       l *= 1.+.45*glow*fill;
-      s = tone(n)*l;
+      s = hue*l;
       gap = s*.92/(.70+.52*h1);
       s += vec3(1.,.86,.62)*step(.9955,h2)*(.35+.35*sin(time*1.3+h1*60.))*(dark>.5?1.:.6);
     } else if(n<0. && -n<=alive){
       isSand = true;
       float a = -n/max(alive,1.);
-      s = mix(vec3(.93,.55,.20), vec3(1.,.88,.60), pow(a,1.3))*(.80+.34*h1)*(.72+.28*smoothstep(0.,26.,edge));
+      s = mix(mix(vec3(.93,.55,.20), vec3(1.,.88,.60), pow(a,1.3)), later(-n<=still, h2), ahead)*(.80+.34*h1)*(.72+.28*smoothstep(0.,26.,edge));
       gap = s*.97/(.80+.34*h1);
       s += vec3(1.,.93,.75)*step(.985,h2)*(.25+.25*sin(time*2.+h1*60.));
       s *= dark>.5 ? 1.12 : 1.;
@@ -195,7 +209,7 @@ export function createGlass(canvas, order) {
    * view: { x, y } screen place (CSS px) of the cell { cx, cy }, and `zoom` in CSS px
    * per cell. list: falling grains as x, y, r, g, b, size.
    */
-  const show = (view, { dead, alive, eras, mine, bg, dark, time }, list) => {
+  const show = (view, { dead, alive, eras, mine, bg, dark, time, future }, list) => {
     const [cw, ch] = [canvas.clientWidth, canvas.clientHeight];
     const d = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(BIG / (cw * ch)));
     const w = Math.round(cw * d);
@@ -220,6 +234,11 @@ export function createGlass(canvas, order) {
     gl.uniform1f(at.dark, dark ? 1 : 0);
     gl.uniform1f(at.grain, d);
     gl.uniform1fv(at.eras, eras);
+    gl.uniform1f(at.ahead, future.ahead);
+    gl.uniform1f(at.still, future.still);
+    gl.uniform1f(at.turn, future.turn);
+    gl.uniform1f(at.last, future.last);
+    gl.uniform1fv(at.mixed, future.mixed);
     gl.uniform3fv(at.bg, bg);
     gl.uniform2fv(at.mine, mine ?? [-1, -1]);
     gl.bindBuffer(gl.ARRAY_BUFFER, tri);

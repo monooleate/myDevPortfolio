@@ -529,6 +529,7 @@ export const projectPages = {
       ['p', 'hgAbout3'],
       ['h2', 'hgGuideTitle'],
       ['p', 'hgGuideTime'],
+      ['p', 'hgGuideAhead'],
       ['p', 'hgGuideNear'],
       ['p', 'hgGuideZoom'],
       ['p', 'hgGuideTouch'],
@@ -541,6 +542,7 @@ export const projectPages = {
       ['p', 'hgSimple1'],
       ['p', 'hgSimple2'],
       ['p', 'hgSimple3'],
+      ['p', 'hgSimple4'],
     ],
   },
   'ant-colony': {

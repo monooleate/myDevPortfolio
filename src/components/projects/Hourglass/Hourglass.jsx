@@ -2,22 +2,24 @@ import { useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { projectPath } from '../../../config/paths';
-import { ERAS, GRAIN, PER_SECOND, inYear, whenBorn, whenDead, younger, yearOf } from './people';
+import { END, ERAS, GRAIN, PER_SECOND, inYear, mixAhead, stillAlive, whenBorn, whenDead, younger, yearOf } from './people';
 import { GLASS, createSand, findTop } from './sand';
 import { createFlow } from './flow';
 import { createGlass } from './renderer';
 import { createSound } from './sound';
 import { HOME, MOST, NECK, between, clampCamera, zoomAt } from './camera';
-import { FOCUS, Figure, Guide, H2, MAIN, PAD, Page, SOFT, Section, Slider, Toggle, WRAP, Words, calm, cited, inside, useLoop } from '../lab/kit';
+import { BTN, FOCUS, Figure, Guide, H2, MAIN, PAD, Page, SOFT, Section, Slider, Toggle, WRAP, Words, calm, cited, inside, useLoop } from '../lab/kit';
 
 const THEME = '[--bg:#f6ecdf] [--alt:#eddfcd] [--panel:#fffaf3] [--ink:#2a1a14] [--soft:#66503f] [--line:#9c8370] [--hot:#9a4a12] [--on-hot:#ffffff]'
   + ' dark:[--bg:#0d0a0c] dark:[--alt:#171114] dark:[--panel:#1c1518] dark:[--ink:#f8eee2] dark:[--soft:#c9b8a8] dark:[--line:#6b5647] dark:[--hot:#ffb454] dark:[--on-hot:#241203]';
 const BG = { light: [246 / 255, 236 / 255, 223 / 255], dark: [13 / 255, 10 / 255, 12 / 255] };
 const STORY = 34; // seconds from the first people to today
+const AHEAD = 28; // and from today to the end of the future
+const SLICES = 16; // of the sand of the future, see mixAhead
 const CLOSE = 3; // from this near one falling grain is one person
 const ROUND = `grid h-11 w-11 place-items-center rounded-full border border-(--line) bg-(--panel) text-xl leading-none text-(--ink) disabled:opacity-45 ${FOCUS}`;
 const FIRST = 1920; // earliest year of birth we ask for
-const GUIDE = ['hgGuideTime', 'hgGuideNear', 'hgGuideZoom', 'hgGuideTouch', 'hgGuideYou', 'hgGuideSound'];
+const GUIDE = ['hgGuideTime', 'hgGuideAhead', 'hgGuideNear', 'hgGuideZoom', 'hgGuideTouch', 'hgGuideYou', 'hgGuideSound'];
 const FACTS = [1, 2, 3];
 const OWID = 'https://ourworldindata.org/the-future-is-vast';
 const PRB = 'https://www.prb.org/articles/how-many-people-have-ever-lived-on-earth/';
@@ -33,17 +35,22 @@ function createSim() {
   const sim = {
     sand, today, flow: createFlow(sand), gl: null, dirty: true, mine: null, time: 0, story: false,
     camera: HOME, flight: null, close: false, fingers: new Map(),
-    at: 1, // share of all births so far: 1 = today
+    at: 1, // up to 1 = today: share of all births so far; from 1 to 2: the years from today to END
+    ahead: false, // are we on the way into the future?
+    mixed: mixAhead(today, SLICES),
+    last: inYear(END).dead,
     state: today,
     ui: { play: !calm(), names: true, sound: false },
   };
   sim.go = (at) => {
-    sim.at = Math.min(1, Math.max(0, at));
-    sim.state = sim.at === 1 ? today : whenBorn(Math.max(2, today.born * sim.at));
+    sim.at = Math.min(sim.ahead ? 2 : 1, Math.max(sim.ahead ? 1 : 0, at));
+    sim.state = sim.at === 1 ? today : sim.at > 1 ? inYear(today.year + (END - today.year) * (sim.at - 1)) : whenBorn(Math.max(2, today.born * sim.at));
     sim.dirty = true;
   };
+  sim.still = () => (sim.at > 1 ? stillAlive(sim.state.year - today.year) * today.alive : today.alive);
+  sim.ours = () => (sim.at > 1 ? sim.mixed[Math.min(SLICES - 1, Math.floor(((sim.state.dead - today.dead) / (sim.last - today.dead)) * SLICES))] : null);
   sim.grains = () => ({ alive: Math.max(1, Math.round(sim.state.alive / GRAIN)), dead: Math.round(sim.state.dead / GRAIN) });
-  sim.flying = () => ({ ...sim.grains(), near: sim.close, height: 372 / Math.max(CLOSE, sim.camera.k), rates: PER_SECOND });
+  sim.flying = () => ({ ...sim.grains(), near: sim.close, height: 372 / Math.max(CLOSE, sim.camera.k), rates: PER_SECOND, ours: sim.ours() });
   sim.look = (camera) => {
     sim.camera = camera;
     sim.flight = null;
@@ -69,10 +76,11 @@ function viewOf(canvas, { k, cx, cy }) {
   return { x: wide ? w / 2 - 28 - column / 2 : w / 2, y: h * 0.485, cx, cy, unit, zoom: unit * k, end: wide && k > 1.05 ? w / 2 : w };
 }
 
-const middles = [...ERAS.map((e) => e.dead), Infinity].map((end, i) => {
+const turn = inYear(yearOf(new Date())).dead; // where the sand of the future begins
+const middles = [...[...ERAS.map((e) => e.dead), Infinity].map((end, i) => {
   const from = i ? ERAS[i - 1].dead : 0;
   return { need: Math.min(end, from + 7e9), mid: end === Infinity ? from + 6.2e9 : (from + end) / 2 };
-});
+}), { need: turn + 5e9, mid: turn + 3.4e9 }];
 
 export default function Hourglass() {
   const intl = useIntl();
@@ -83,12 +91,12 @@ export default function Hourglass() {
   const sound = useRef(null);
   const [sim] = useState(createSim);
   const [ui, setUi] = useState(sim.ui);
-  const [now, setNow] = useState({ at: 1, state: sim.today, born: 0, died: 0, story: false, k: 1 });
+  const [now, setNow] = useState({ at: 1, state: sim.today, born: 0, died: 0, story: false, k: 1, ahead: false, still: 0 });
   const [failed, setFailed] = useState(false);
   const [tip, setTip] = useState(null);
   const [birth, setBirth] = useState('');
 
-  const read = () => setNow({ at: sim.at, state: sim.state, born: sim.flow.born, died: sim.flow.died, story: sim.story, k: (sim.flight?.to ?? sim.camera).k });
+  const read = () => setNow({ at: sim.at, state: sim.state, born: sim.flow.born, died: sim.flow.died, story: sim.story, ahead: sim.ahead, still: sim.still(), k: (sim.flight?.to ?? sim.camera).k });
   const hush = () => sound.current?.level(!sim.ui.play ? 0 : sim.close ? 0.002 : 0.016);
   const patch = (p) => {
     sim.ui = { ...sim.ui, ...p };
@@ -96,24 +104,30 @@ export default function Hourglass() {
     setUi(sim.ui);
     hush();
   };
-  const travel = (at) => {
+  const travel = (at, ahead = sim.ahead) => {
     sim.story = false;
+    sim.ahead = ahead;
     sim.go(at);
     read();
   };
   const story = () => {
     if (sim.story) sim.story = false;
     else {
-      if (sim.at === 1) sim.go(0);
+      if (sim.ahead ? sim.at === 2 : sim.at === 1) sim.go(sim.ahead ? 1 : 0);
       sim.story = true;
       if (sim.camera.k > 1) sim.fly(HOME, 1.6);
     }
     read();
   };
+  const future = () => {
+    travel(1, !sim.ahead);
+    setTip(null);
+    if (sim.ahead) story();
+  };
   const near = () => {
     if (now.k > CLOSE) sim.fly(HOME, 1.6);
     else {
-      travel(1); // only today has a real pace
+      travel(1, false); // only today has a real pace
       sim.fly(NECK, 2.2);
     }
     setTip(null);
@@ -192,8 +206,8 @@ export default function Hourglass() {
       if (flight.t === 1) sim.flight = null;
     }
     if (sim.story) {
-      sim.go(sim.at + dt / STORY);
-      if (sim.at === 1) sim.story = false;
+      sim.go(sim.at + dt / (sim.ahead ? AHEAD : STORY));
+      if (sim.at === (sim.ahead ? 2 : 1)) sim.story = false;
     }
     const close = sim.camera.k > CLOSE && sim.at === 1;
     if (close !== sim.close) {
@@ -210,7 +224,9 @@ export default function Hourglass() {
     const canvas = canvasRef.current;
     const view = viewOf(canvas, sim.camera);
     const { alive, dead } = sim.grains();
-    gl.show(view, { alive, dead, eras: ERAS.map((e) => e.dead / GRAIN), mine: sim.at === 1 ? sim.mine : null, bg: dark ? BG.dark : BG.light, dark, time: sim.time }, sim.flow.list());
+    // today's people change colour in the first three years
+    const future = { ahead: sim.at > 1 ? Math.min(1, (sim.state.year - sim.today.year) / 3) : 0, still: Math.round(sim.still() / GRAIN), turn: sim.today.dead / GRAIN, last: sim.last / GRAIN, mixed: sim.mixed };
+    gl.show(view, { future, alive, dead, eras: ERAS.map((e) => e.dead / GRAIN), mine: sim.at === 1 ? sim.mine : null, bg: dark ? BG.dark : BG.light, dark, time: sim.time }, sim.flow.list());
     // the names of the layers stand on the layers
     [...namesRef.current.children].forEach((node, i) => {
       const row = sim.sand.lowSurface(middles[i].mid / GRAIN, 0);
@@ -249,8 +265,8 @@ export default function Hourglass() {
     const n = x < view.end && col >= 0 && col < GLASS.w && row >= 0 && row < GLASS.h ? sim.sand.order[row * GLASS.w + col] : 0;
     const { alive, dead } = sim.grains();
     let text = null;
-    if (n > 0 && n <= dead) text = intl.formatMessage({ id: 'hgTipDead' }, { year: yearText(whenDead(n * GRAIN)) });
-    else if (n < 0 && -n <= alive) text = intl.formatMessage({ id: sim.at === 1 ? 'hgTipAlive' : 'hgTipThen' });
+    if (n > 0 && n <= dead) text = intl.formatMessage({ id: n * GRAIN > sim.today.dead ? 'hgTipWillDie' : 'hgTipDead' }, { year: yearText(whenDead(n * GRAIN)) });
+    else if (n < 0 && -n <= alive) text = intl.formatMessage({ id: sim.at < 1 ? 'hgTipThen' : -n * GRAIN <= sim.still() ? 'hgTipAlive' : 'hgTipLater' });
     setTip(text && { x, y, text });
   };
   const down = (e) => {
@@ -300,9 +316,7 @@ export default function Hourglass() {
     if (Number.isInteger(y) && y >= FIRST && y <= thisYear) {
       const age = Math.max(0, yearOf(new Date()) - y - 0.5);
       sim.mine = findTop(sim.sand.order, Math.max(80, (sim.today.alive / GRAIN) * (1 - younger(age))), 22);
-      sim.story = false;
-      sim.go(1);
-      read();
+      travel(1, false);
     }
     sim.dirty = true;
   };
@@ -314,7 +328,10 @@ export default function Hourglass() {
     return { from, years: to.year - from, people: to.born - inYear(from).born };
   });
   const total = { years: sim.today.year - CUTS[0], people: sim.today.born };
-  const state = now.at < 1 ? 'hgStatePast' : now.k > CLOSE ? 'hgStateNear' : 'hgStateNow';
+  const today = now.at === 1;
+  const then = today ? '' : now.at > 1 ? 'Ahead' : 'Then';
+  const when = today ? intl.formatMessage({ id: 'hgToday' }) : yearText(now.state.year);
+  const state = now.at < 1 ? 'hgStatePast' : now.at > 1 ? (now.still < GRAIN / 2 ? 'hgStateGone' : now.state.year > 2100.5 ? 'hgStateFar' : 'hgStateAhead') : now.k > CLOSE ? 'hgStateNear' : 'hgStateNow';
 
   return (
     <Page theme={THEME}>
@@ -332,7 +349,7 @@ export default function Hourglass() {
             onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setTip(null); }}
             onDoubleClick={(e) => zoom(2, ...place(e))} className={`block h-full w-full select-none ${now.k > 1 ? 'cursor-grab touch-none active:cursor-grabbing' : 'touch-pan-y'}`} />
           <div ref={namesRef} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden text-[13px] font-semibold text-white [text-shadow:0_1px_2px_#2a1208,0_0_8px_#2a1208,0_0_3px_#2a1208]">
-            {middles.map((m, i) => <span key={m.need} className="absolute left-0 top-0 whitespace-nowrap opacity-0 transition-opacity duration-500"><FormattedMessage id={`hgEra${i + 1}`} /></span>)}
+            {middles.map((m, i) => <span key={m.need} className="absolute left-0 top-0 whitespace-nowrap opacity-0 transition-opacity duration-500"><FormattedMessage id={i === 4 && now.at > 1 ? 'hgEra5Ahead' : `hgEra${i + 1}`} /></span>)}
           </div>
           {/* from near the sand reaches under the texts: they get a quiet ground */}
           <div aria-hidden="true" className={`pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,transparent_38%,var(--bg)_51%)] transition-opacity duration-500 lg:block ${now.k > 1.05 ? 'opacity-100' : 'opacity-0'}`} />
@@ -349,17 +366,27 @@ export default function Hourglass() {
         <section aria-label={intl.formatMessage({ id: 'hgControls' })} className={`${WRAP} pointer-events-none relative z-10 pb-8 pt-4 lg:pb-0 lg:pt-7`}>
           <div className="pointer-events-auto lg:ml-[calc(50%+28px)]">
             <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
-              <Figure label={now.at < 1 ? 'hgAliveThen' : 'hgAlive'}>{people(now.state.alive)}</Figure>
-              <Figure label={now.at < 1 ? 'hgDeadThen' : 'hgDead'}>{people(now.state.dead)}</Figure>
-              <Figure label="hgBornSince">{intl.formatNumber(now.born)}</Figure>
-              <Figure label="hgDiedSince">{intl.formatNumber(now.died)}</Figure>
+              <Figure label={`hgAlive${then}`}>{people(now.state.alive)}</Figure>
+              <Figure label={`hgDead${then}`}>{people(now.state.dead)}</Figure>
+              {now.ahead ? (
+                <>
+                  <Figure label="hgStill">{people(now.still)}</Figure>
+                  <Figure label="hgLater">{people(Math.max(0, now.state.alive - now.still))}</Figure>
+                </>
+              ) : (
+                <>
+                  <Figure label="hgBornSince">{intl.formatNumber(now.born)}</Figure>
+                  <Figure label="hgDiedSince">{intl.formatNumber(now.died)}</Figure>
+                </>
+              )}
             </dl>
             <div className="mt-5">
-              <Slider id="hg-time" label="hgTime" out={now.at === 1 ? intl.formatMessage({ id: 'hgToday' }) : yearText(now.state.year)} aria-valuetext={now.at === 1 ? intl.formatMessage({ id: 'hgToday' }) : yearText(now.state.year)}
-                min={0} max={1000} value={Math.round(now.at * 1000)} onChange={(v) => travel(v / 1000)} />
+              <Slider id="hg-time" label={now.ahead ? 'hgTimeAhead' : 'hgTime'} out={when} aria-valuetext={when}
+                min={now.ahead ? 1000 : 0} max={now.ahead ? 2000 : 1000} value={Math.round(now.at * 1000)} onChange={(v) => travel(v / 1000)} />
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <button type="button" onClick={story} className={MAIN}><FormattedMessage id={now.story ? 'hgStop' : now.at < 1 ? 'hgOn' : 'hgPlay'} /></button>
+              <button type="button" onClick={story} className={`${MAIN} min-w-[148px]`}><FormattedMessage id={now.story ? 'hgStop' : now.ahead ? (now.at === 2 ? 'hgAgain' : 'hgOnward') : now.at < 1 ? 'hgOn' : 'hgPlay'} /></button>
+              <button type="button" onClick={future} className={BTN}><FormattedMessage id={now.ahead ? 'hgBack' : 'hgAhead'} /></button>
               <Toggle on={now.k > CLOSE} onClick={near} label="hgNear" />
               <Toggle on={ui.names} onClick={() => patch({ names: !ui.names })} label="hgNames" />
               <Toggle on={ui.play} onClick={() => patch({ play: !ui.play })} label="hgMove" />
@@ -372,7 +399,7 @@ export default function Hourglass() {
                 className={`h-11 w-24 rounded-xl border border-(--line) bg-(--panel) px-3 text-center tabular-nums text-(--ink) ${FOCUS}`} />
             </div>
             <p id="hg-you" aria-live="polite" className="mt-3 min-h-[3.2em] max-w-[52ch]">
-              {known && <FormattedMessage id="hgYou" values={{ n: billion(order), m: billion(sim.today.born - order) }} />}
+              {known && now.at === 1 && <FormattedMessage id="hgYou" values={{ n: billion(order), m: billion(sim.today.born - order) }} />}
               {wrong && <FormattedMessage id="hgBirthWrong" values={{ from: String(FIRST), to: String(thisYear) }} />}
             </p>
           </div>
@@ -435,6 +462,7 @@ export default function Hourglass() {
           <p className={SOFT}><FormattedMessage id="hgSimple1" /></p>
           <p className={SOFT}><FormattedMessage id="hgSimple2" /></p>
           <p className={SOFT}><FormattedMessage id="hgSimple3" /></p>
+          <p className={SOFT}><FormattedMessage id="hgSimple4" /></p>
         </div>
       </Section>
     </Page>

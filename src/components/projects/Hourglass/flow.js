@@ -8,6 +8,8 @@ const PULL = 150; // cells per second²
 const BORN = [1, 0.97, 0.88];
 const GOLD = [1, 0.83, 0.52];
 const EMBER = [0.93, 0.6, 0.32];
+const OURS = [0.38, 0.84, 0.84]; // in the future: today's people
+const LATER = [0.86, 0.79, 0.74]; // and those born after them
 
 export function createFlow({ topSurface, lowSurface }) {
   const flow = { grains: [], born: 0, died: 0, debt: 0 };
@@ -17,8 +19,9 @@ export function createFlow({ topSurface, lowSurface }) {
 
   flow.clear = () => { flow.grains = []; };
 
+  // ours: in the future, the share of today's people among those dying; null = not there
   /** onEvent('birth' | 'death') is called for every single person seen from near. */
-  flow.step = (dt, { alive, dead, near, rates, height = 62, onEvent }) => {
+  flow.step = (dt, { alive, dead, near, rates, height = 62, ours = null, onEvent }) => {
     // one person at a time, at random moments but at the real average pace
     for (const [kind, rate] of [['birth', rates.births], ['death', rates.deaths]]) {
       let left = dt;
@@ -39,7 +42,7 @@ export function createFlow({ topSurface, lowSurface }) {
         flow.debt--;
         const top = Math.random() < 0.6;
         const v = (top ? 22 : 15) * (0.8 + 0.6 * Math.random());
-        if (flow.grains.length < 1500) add(top ? 'top' : 'low', (top ? TOP : GLASS.neck + 1) + Math.random() * 7, v, top ? 11 : 5, top ? GOLD : EMBER, false);
+        if (flow.grains.length < 1500) add(top ? 'top' : 'low', (top ? TOP : GLASS.neck + 1) + Math.random() * 7, v, top ? 11 : 5, ours === null ? (top ? GOLD : EMBER) : !top && Math.random() < ours ? OURS : LATER, false);
       }
     }
     flow.grains = flow.grains.filter((p) => {

@@ -30,16 +30,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/"/>
   </url>
 
@@ -50,16 +50,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/pathfinder/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/pathfinder/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/utkereso/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/pathfinder/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/pathfinder/</loc>
-    <lastmod>2026-04-28</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/utkereso/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/pathfinder/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/pathfinder/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/utkereso/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/pathfinder/"/>
   </url>
 
@@ -69,16 +69,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/weather/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/weather/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/idojaras/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/weather/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/weather/</loc>
-    <lastmod>2026-04-28</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/idojaras/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/weather/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/weather/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/idojaras/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/weather/"/>
   </url>
 
@@ -88,16 +88,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/markdown/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/markdown/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/markdown/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/markdown/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/markdown/</loc>
-    <lastmod>2026-04-28</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/markdown/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/markdown/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/markdown/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/markdown/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/markdown/"/>
   </url>
 
@@ -107,16 +107,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/colors/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/colors/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/szinpaletta/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/colors/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/colors/</loc>
-    <lastmod>2026-04-28</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/szinpaletta/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/colors/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/colors/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/szinpaletta/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/colors/"/>
   </url>
 
@@ -126,16 +126,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/calculator/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/calculator/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/szamologep/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/calculator/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/calculator/</loc>
-    <lastmod>2026-04-28</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/szamologep/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/calculator/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/calculator/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/szamologep/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/calculator/"/>
   </url>
 
@@ -145,16 +145,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/pomodoro/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/pomodoro/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/pomodoro/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/pomodoro/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/pomodoro/</loc>
-    <lastmod>2026-04-28</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/pomodoro/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/pomodoro/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/pomodoro/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/pomodoro/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/pomodoro/"/>
   </url>
 
@@ -164,16 +164,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/molecular/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/molecular/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/molekulatomeg/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/molecular/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/molecular/</loc>
-    <lastmod>2026-04-28</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/molekulatomeg/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/molecular/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/molecular/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/molekulatomeg/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/molecular/"/>
   </url>
 
@@ -183,16 +183,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/group-testing/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/group-testing/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/csoportos-teszteles/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/group-testing/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/group-testing/</loc>
-    <lastmod>2026-10-26</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/csoportos-teszteles/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/group-testing/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/group-testing/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/csoportos-teszteles/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/group-testing/"/>
   </url>
 
@@ -202,16 +202,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/black-hole/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/black-hole/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/fekete-lyuk/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/black-hole/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/black-hole/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/fekete-lyuk/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/black-hole/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/black-hole/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/fekete-lyuk/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/black-hole/"/>
   </url>
 
@@ -221,16 +221,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/traffic-jam/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/traffic-jam/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/forgalmi-dugo/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/traffic-jam/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/traffic-jam/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/forgalmi-dugo/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/traffic-jam/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/traffic-jam/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/forgalmi-dugo/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/traffic-jam/"/>
   </url>
 
@@ -240,16 +240,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/game-of-life/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/game-of-life/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/eletjatek/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/game-of-life/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/game-of-life/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/eletjatek/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/game-of-life/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/game-of-life/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/eletjatek/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/game-of-life/"/>
   </url>
 
@@ -259,16 +259,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/factory-line/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/factory-line/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/gyartosor/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/factory-line/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/factory-line/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/gyartosor/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/factory-line/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/factory-line/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/gyartosor/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/factory-line/"/>
   </url>
 
@@ -278,16 +278,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/cutting-stock/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/cutting-stock/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/szabasterv/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/cutting-stock/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/cutting-stock/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/szabasterv/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/cutting-stock/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/cutting-stock/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/szabasterv/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/cutting-stock/"/>
   </url>
 
@@ -297,16 +297,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/meat-stall/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/meat-stall/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/hus-maghomerseklet/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/meat-stall/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/meat-stall/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/hus-maghomerseklet/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/meat-stall/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/meat-stall/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/hus-maghomerseklet/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/meat-stall/"/>
   </url>
 
@@ -316,16 +316,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/metronomes/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/metronomes/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/metronomok/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/metronomes/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/metronomes/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/metronomok/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/metronomes/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/metronomes/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/metronomok/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/metronomes/"/>
   </url>
 
@@ -335,16 +335,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/turing-patterns/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/turing-patterns/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/turing-mintak/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/turing-patterns/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/turing-patterns/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/turing-mintak/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/turing-patterns/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/turing-patterns/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/turing-mintak/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/turing-patterns/"/>
   </url>
 
@@ -354,16 +354,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/ant-colony/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/ant-colony/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/hangyaboly/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/ant-colony/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/ant-colony/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/hangyaboly/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/ant-colony/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/ant-colony/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/hangyaboly/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/ant-colony/"/>
   </url>
   <url>
@@ -372,16 +372,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/humanity-hourglass/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/humanity-hourglass/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/homokora/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/humanity-hourglass/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/humanity-hourglass/</loc>
+    <loc>https://jmeszaros.dev/hu/projektek/homokora/</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/humanity-hourglass/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/humanity-hourglass/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/homokora/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/humanity-hourglass/"/>
   </url>
 
@@ -391,16 +391,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/clay-pot-bbq/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/clay-pot-bbq/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/agyagcserep-bbq/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/clay-pot-bbq/"/>
   </url>
   <url>
-    <loc>https://jmeszaros.dev/hu/projects/clay-pot-bbq/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://jmeszaros.dev/hu/projektek/agyagcserep-bbq/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/clay-pot-bbq/"/>
-    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projects/clay-pot-bbq/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/agyagcserep-bbq/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/clay-pot-bbq/"/>
   </url>
 

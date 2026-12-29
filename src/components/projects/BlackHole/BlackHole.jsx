@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
+import { projectPath } from '../../../config/paths';
 import { horizon, isco } from './kerrMath';
 import { drawRayFan } from './rayFan';
 
@@ -212,7 +213,7 @@ export default function BlackHole() {
         <div className="py-[clamp(20px,4vw,40px)] dark:pointer-events-none dark:absolute dark:inset-x-0 dark:top-0 dark:z-10 dark:bg-gradient-to-b dark:from-[#030409d9] dark:to-[#03040900]">
           <div className={WRAP}>
             <Link
-              to={`/${lang}/projects/`}
+              to={projectPath(lang)}
               className="pointer-events-auto inline-block py-2 text-(--soft) underline underline-offset-[3px] hover:text-(--ink)"
             >
               <FormattedMessage id="navProjects" />

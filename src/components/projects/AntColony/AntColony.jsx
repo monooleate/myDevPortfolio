@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useOutletContext, useParams } from 'react-router-dom';
+import { projectPath } from '../../../config/paths';
 import { FIELDS, GRID, SPOT, createColony, paint, shortest } from './ants';
 import { LOOK, createField, drawTrips } from './draw';
 import { Figure, Guide, H2, Head, Key, MAIN, PAD, Page, SOFT, Section, Slider, Toggle, WRAP, Words, calm, cited, inside, media, useLoop } from '../lab/kit';
@@ -200,7 +201,7 @@ export default function AntColony() {
       </section>
 
       <Section>
-        <Words title="acAboutTitle" texts={['acAbout1', 'acAbout2', 'acAbout3']} values={{ goss: cited('https://doi.org/10.1007/BF00462870'), path: inside(`/${lang}/projects/pathfinder/`) }} />
+        <Words title="acAboutTitle" texts={['acAbout1', 'acAbout2', 'acAbout3']} values={{ goss: cited('https://doi.org/10.1007/BF00462870'), path: inside(projectPath(lang, 'pathfinder')) }} />
         <Guide title="acGuideTitle" items={GUIDE} />
       </Section>
       <Section alt>

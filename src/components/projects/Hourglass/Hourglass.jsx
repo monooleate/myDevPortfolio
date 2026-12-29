@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
+import { projectPath } from '../../../config/paths';
 import { ERAS, GRAIN, PER_SECOND, inYear, whenBorn, whenDead, younger, yearOf } from './people';
 import { GLASS, createSand, findTop } from './sand';
 import { createFlow } from './flow';
@@ -320,7 +321,7 @@ export default function Hourglass() {
       <header className="relative isolate overflow-hidden lg:min-h-[max(720px,calc(100svh-4rem))] lg:content-center lg:py-6">
         <div className={`${WRAP} pointer-events-none relative z-10 pt-6 lg:pt-0`}>
           <div className="pointer-events-auto lg:ml-[calc(50%+28px)]">
-            <Link to={`/${lang}/projects/`} className={`inline-block py-2 text-(--soft) underline underline-offset-[3px] hover:text-(--ink) ${FOCUS}`}><FormattedMessage id="navProjects" /></Link>
+            <Link to={projectPath(lang)} className={`inline-block py-2 text-(--soft) underline underline-offset-[3px] hover:text-(--ink) ${FOCUS}`}><FormattedMessage id="navProjects" /></Link>
             <h1 className="text-[clamp(34px,4.6vw,60px)] font-semibold leading-[1.02] tracking-tight text-balance"><FormattedMessage id="hgTitle" /></h1>
             <p className="mt-4 max-w-[46ch] text-(--soft)"><FormattedMessage id="hgLead" /></p>
           </div>
@@ -428,7 +429,7 @@ export default function Hourglass() {
         <Guide title="hgGuideTitle" items={GUIDE} />
       </Section>
       <Section alt>
-        <Words title="hgMadeTitle" texts={['hgMade1', 'hgMade2']} values={{ zebra: inside(`/${lang}/projects/turing-patterns/`) }} />
+        <Words title="hgMadeTitle" texts={['hgMade1', 'hgMade2']} values={{ zebra: inside(projectPath(lang, 'turing-patterns')) }} />
         <div className="min-w-0">
           <h2 className={H2}><FormattedMessage id="hgSimpleTitle" /></h2>
           <p className={SOFT}><FormattedMessage id="hgSimple1" /></p>

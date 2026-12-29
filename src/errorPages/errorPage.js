@@ -5,11 +5,13 @@
 //     (dist/404.html, dist/hu/404.html, dist/500.html, dist/hu/500.html)
 //   - src/components/ErrorPage.jsx shows it for errors inside the React app
 //
-// No dependencies, no images: an error page must not have anything left that
+// No dependencies (paths.js only knows addresses), no images: an error page must not have anything left that
 // can fail. Texts: err* keys in src/lang/*.json.
 //
 // Theme: class "dark" or "light" on <html> (the visitor's saved choice, see
 // applySavedTheme), otherwise the system setting. Works without JavaScript too.
+
+import { projectPath } from '../config/paths.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -112,7 +114,7 @@ export function errorHtml(code, lang, t, path = '') {
   if (code === 404) {
     return `<main class="err err-404"><div><p class="code">${esc(t.err404Code)}</p><h1>${esc(t.err404Title)}</h1><p>${esc(t.err404Text)}</p>`
       + `<p class="seen">${esc(t.err404Seen)} <code id="err-path">${esc(path)}</code></p>`
-      + `<div class="links"><a class="main" href="${home}">${esc(t.err404Home)}</a><a href="${home}projects/">${esc(t.navProjects)}</a><a href="${home}projects/black-hole/">${esc(t.err404Hole)}</a></div></div>${hole}</main>`;
+      + `<div class="links"><a class="main" href="${home}">${esc(t.err404Home)}</a><a href="${projectPath(lang)}">${esc(t.navProjects)}</a><a href="${projectPath(lang, 'black-hole')}">${esc(t.err404Hole)}</a></div></div>${hole}</main>`;
   }
   const log = [1, 2, 3, 4].map((n) => `<li><time>03:1${n + 3}</time><span>${esc(t[`err500Log${n}`])}</span></li>`).join('');
   // An empty href reloads the current address, also without JavaScript.

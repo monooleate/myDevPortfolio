@@ -6,6 +6,7 @@
 import { useEffect, useRef } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { Link, useParams } from 'react-router-dom';
+import { projectPath } from '../../../config/paths';
 
 export const WRAP = 'mx-auto max-w-[1240px] px-[clamp(16px,4vw,40px)]';
 export const PAD = 'py-[clamp(48px,8vw,96px)]';
@@ -42,7 +43,7 @@ export function Head({ title, lead }) {
   return (
     <div className={`${WRAP} grid grid-cols-1 items-end gap-x-14 gap-y-3 py-[clamp(16px,2.4vw,32px)] md:grid-cols-2`}>
       <div className="min-w-0">
-        <Link to={`/${lang}/projects/`} className={`inline-block py-2 text-(--soft) underline underline-offset-[3px] hover:text-(--ink) ${FOCUS}`}>
+        <Link to={projectPath(lang)} className={`inline-block py-2 text-(--soft) underline underline-offset-[3px] hover:text-(--ink) ${FOCUS}`}>
           <FormattedMessage id="navProjects" />
         </Link>
         <h1 className="text-[clamp(30px,4.2vw,50px)] font-semibold leading-[1.03] tracking-tight text-balance"><FormattedMessage id={title} /></h1>

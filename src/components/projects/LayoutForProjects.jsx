@@ -3,6 +3,7 @@ import { useEffect, useState, useContext } from 'react';
 import { useIntl } from 'react-intl';
 import { appliedConfig } from "../../config/dataConfig";
 import { pageMeta, projectPages } from "../../config/seoContent";
+import { readPath } from "../../config/paths";
 import { Context } from "../LanguageWrapper";
 import Magyar from '../../lang/hu.json';
 import English from '../../lang/en.json';
@@ -17,8 +18,7 @@ import SEO from '../SEO'
 function ProjectsSEO({ lang }) {
   const intl = useIntl();
   const location = useLocation();
-  // last non-empty segment, e.g. '/en/projects/weather' -> 'weather'
-  const slug = location.pathname.split('/').filter(Boolean).pop();
+  const slug = readPath(location.pathname)?.slug;
   const cfg = projectPages[slug];
 
   const { title, description } = pageMeta(lang, cfg && slug, (id) => intl.formatMessage({ id }));

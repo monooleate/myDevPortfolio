@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useParams } from 'react-router-dom';
+import { projectPath } from '../../../config/paths';
 import { MAP, PRESETS, mapPoint, mapSpot } from './gray';
 import { SKINS, createReaction } from './renderer';
 import { Guide, H2, Head, MAIN, PAD, PRESS, Page, SOFT, Section, Slider, Toggle, WRAP, Words, calm, cited, inside, media, useLoop } from '../lab/kit';
@@ -217,7 +218,7 @@ export default function TuringPatterns() {
         <Guide title="tuGuideTitle" items={GUIDE} />
       </Section>
       <Section alt>
-        <Words title="tuMadeTitle" texts={['tuMade1', 'tuMade2']} values={{ pearson: cited('https://doi.org/10.1126/science.261.5118.189'), hole: inside(`/${lang}/projects/black-hole/`) }} />
+        <Words title="tuMadeTitle" texts={['tuMade1', 'tuMade2']} values={{ pearson: cited('https://doi.org/10.1126/science.261.5118.189'), hole: inside(projectPath(lang, 'black-hole')) }} />
         <div className="min-w-0">
           <h2 className={H2}><FormattedMessage id="tuSimpleTitle" /></h2>
           <p className={SOFT}><FormattedMessage id="tuSimple1" /></p>

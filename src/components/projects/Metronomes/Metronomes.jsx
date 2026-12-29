@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useOutletContext, useParams } from 'react-router-dom';
+import { projectPath } from '../../../config/paths';
 import { DT, createBoard, order } from './metro';
 import { LOOK, drawBoard, drawCircle, drawOrder, wheel } from './draw';
 import { BTN, Figure, Guide, H2, Head, MAIN, PAD, Page, SOFT, Section, Slider, Toggle, WRAP, Words, calm, cited, inside, useLoop } from '../lab/kit';
@@ -173,7 +174,7 @@ export default function Metronomes() {
       </section>
 
       <Section>
-        <Words title="mtAboutTitle" texts={['mtAbout1', 'mtAbout2', 'mtAbout3']} values={{ bridge: cited('https://doi.org/10.1038/s41467-021-27568-y'), life: inside(`/${lang}/projects/game-of-life/`) }} />
+        <Words title="mtAboutTitle" texts={['mtAbout1', 'mtAbout2', 'mtAbout3']} values={{ bridge: cited('https://doi.org/10.1038/s41467-021-27568-y'), life: inside(projectPath(lang, 'game-of-life')) }} />
         <Guide title="mtGuideTitle" items={GUIDE} />
       </Section>
       <Section alt>

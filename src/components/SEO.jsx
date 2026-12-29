@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Helmet } from 'react-helmet'
 import { useLocation, useParams } from 'react-router-dom';
+import { pathIn, readPath } from '../config/paths';
 import { SITE_URL, SITE_NAME, buildLdGraph, ogImagePath, OG_SIZE } from '../config/seoContent';
 
 // `page` (optional): { type?, about? } — adds a sub-page node to the JSON-LD
@@ -19,9 +20,10 @@ export default function SEO({ title, description, type = 'website', keywords = [
     const rawPath = location.pathname || '/';
     const normalizedPath = rawPath.endsWith('/') ? rawPath : `${rawPath}/`;
 
+    const project = readPath(normalizedPath);
     const currentUrl = `${baseUrl}${normalizedPath}`;
-    const ogImage = `${baseUrl}${ogImagePath(ld, normalizedPath.slice(currentLang.length + 1))}`;
-    const altUrl = currentUrl.replace(`/${currentLang}`, `/${altLang}`);
+    const ogImage = `${baseUrl}${ogImagePath(ld, project ? project.slug || 'projects' : 'home')}`;
+    const altUrl = `${baseUrl}${pathIn(altLang, normalizedPath)}`;
 
     const structuredData = buildLdGraph(
         ld,
@@ -57,7 +59,7 @@ export default function SEO({ title, description, type = 'website', keywords = [
             {/* Hreflang */}
             <link rel="alternate" href={currentUrl} hrefLang={currentLang} />
             <link rel="alternate" href={altUrl} hrefLang={altLang} />
-            <link rel="alternate" href={`${baseUrl}/en${normalizedPath.slice(currentLang.length + 1)}`} hrefLang="x-default" />
+            <link rel="alternate" href={`${baseUrl}${pathIn('en', normalizedPath)}`} hrefLang="x-default" />
 
             {/* Open Graph */}
             <meta property="og:type" content={type} />

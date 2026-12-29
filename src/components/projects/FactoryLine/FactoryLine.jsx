@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useOutletContext, useParams } from 'react-router-dom';
+import { projectPath } from '../../../config/paths';
 import { createLine } from './line';
 import { AGE_SCALE, LOOK, createScene, drawCharts } from './draw';
 import { BTN, Figure, Guide, H2, Head, Key, MAIN, PAD, Page, SOFT, Section, Slider, Toggle, WRAP, Words, calm, cited, inside, outside, useLoop } from '../lab/kit';
@@ -185,7 +186,7 @@ export default function FactoryLine() {
       </section>
 
       <Section>
-        <Words title="flAboutTitle" texts={['flAbout1', 'flAbout2', 'flAbout3']} values={{ little: cited('https://doi.org/10.1287/opre.9.3.383'), jam: inside(`/${lang}/projects/traffic-jam/`) }} />
+        <Words title="flAboutTitle" texts={['flAbout1', 'flAbout2', 'flAbout3']} values={{ little: cited('https://doi.org/10.1287/opre.9.3.383'), jam: inside(projectPath(lang, 'traffic-jam')) }} />
         <Guide title="flGuideTitle" items={GUIDE} />
       </Section>
       <Section alt>

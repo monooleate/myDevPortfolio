@@ -188,17 +188,16 @@ export const bbqGuides = {
   v2: { en: '/downloads/clay-pot-bbq-v2-build-guide.pdf', hu: '/downloads/agyagcserep-bbq-v2-epitesi-utmutato.pdf' },
 };
 
-// Social share image (1200×630), one per page and language. `path` is the part
-// after the language: '' (home), '/projects', '/projects/<slug>'. The files
+// Social share image (1200×630), one per page and language. `slug`: 'home',
+// 'projects' or an English project slug, in both languages. The files
 // are made by scripts/og-images.mjs (`npm run og`); the prerender fails if one
 // is missing.
 export const OG_SIZE = { width: 1200, height: 630 };
-export function ogImagePath(lang, path = '') {
-  const slug = path.split('/').filter(Boolean).pop() || 'home';
+export function ogImagePath(lang, slug = 'home') {
   return `/og/${lang === 'hu' ? 'hu' : 'en'}-${slug}.jpg`;
 }
 
-// Project sub-pages under /:lang/projects/<slug>. Used by LayoutForProjects
+// Project sub-pages, by English slug; their addresses are in paths.js. Used by LayoutForProjects
 // (runtime <title>/description) AND scripts/prerender.mjs (static HTML per
 // project, so non-JS crawlers don't get the homepage's canonical). Adding a
 // project? Add it here, or the page ships with duplicate homepage metadata.

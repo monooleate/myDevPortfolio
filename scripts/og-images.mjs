@@ -10,6 +10,7 @@
 // protocol. Set CHROME_PATH / OG_BASE_URL to override the defaults.
 
 import { spawn } from 'node:child_process';
+import { projectPath } from '../src/config/paths.js';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -104,7 +105,7 @@ await cdp('Page.addScriptToEvaluateOnNewDocument', { source: "try { localStorage
 /** Loads the real page in dark mode and returns a screenshot without the site header. */
 async function pageShot(lang, slug, width, height) {
   await viewport(width, height, 1.5);
-  await cdp('Page.navigate', { url: `${base}/${lang}/projects/${slug ? `${slug}/` : ''}` });
+  await cdp('Page.navigate', { url: `${base}${projectPath(lang, slug)}` });
   // h1 or main heading rendered = the lazy route has mounted
   for (let i = 0; i < 60 && !(await run(`!!document.querySelector('#root h1, #root h2') && !document.getElementById('ssr-fallback')`)); i++) await sleep(250);
   await run(`(() => { const s = document.createElement('style'); s.textContent = 'header.fixed, nav.fixed, #root > header, #root > nav, #root > div > header:first-child { visibility: hidden !important }'; document.head.append(s); })()`);

@@ -1,5 +1,5 @@
 // Build-time prerender: emits per-language static HTML (/en, /hu, and every
-// /:lang/projects/* page) with headings + meta + JSON-LD baked into the raw
+// project page) with headings + meta + JSON-LD baked into the raw
 // HTML, so AI and search crawlers see the content without executing JavaScript.
 //
 // Zero dependencies. Runs after `vite build` (see package.json "build").
@@ -24,6 +24,7 @@ const messages = {
 const { SITE_URL, SITE_NAME, seoMeta, personLd, productsLd, projectPages, pageMeta, META_MAX, buildLdGraph, ogImagePath, OG_SIZE } = await import(
   pathToFileURL(resolve(root, 'src/config/seoContent.js')).href
 );
+const { projectPath, oldPaths } = await import(pathToFileURL(resolve(root, 'src/config/paths.js')).href);
 const { errorDocument } = await import(pathToFileURL(resolve(root, 'src/errorPages/errorPage.js')).href);
 const { competenciesEng, competenciesHun } = await import(
   pathToFileURL(resolve(root, 'src/config/personalConfig.js')).href
@@ -57,22 +58,25 @@ const FEATURED = [
   { t: 'business1Title', p: 'projSeotudasProblem', o: 'projSeotudasOutcome' },
 ];
 
-// <head> SEO block. `path` is language-agnostic after the language segment
-// ('' for the homepage, '/projects/x' for a sub-page).
+// The address of a page: no page = home, 'projects' = the list, otherwise a project slug.
+const pathOf = (lang, page) => (page ? projectPath(lang, page === 'projects' ? null : page) : `/${lang}/`);
+
+// <head> SEO block of a page (see pathOf).
 const metaSeen = new Map(); // every page needs its own title and description
-function buildHead({ lang, path, title, description, keywords, ld }) {
+function buildHead({ lang, page, title, description, keywords, ld }) {
+  const path = pathOf(lang, page);
   for (const [kind, text] of Object.entries({ title, description })) {
-    if (text.length >= META_MAX[kind]) throw new Error(`[prerender] ${kind} of /${lang}${path} has ${text.length} characters, must be under ${META_MAX[kind]}`);
+    if (text.length >= META_MAX[kind]) throw new Error(`[prerender] ${kind} of ${path} has ${text.length} characters, must be under ${META_MAX[kind]}`);
     const other = metaSeen.get(text);
-    if (other && other !== lang + path) throw new Error(`[prerender] /${lang}${path} and /${other} have the same ${kind}`);
-    metaSeen.set(text, lang + path);
+    if (other && other !== path) throw new Error(`[prerender] ${path} and ${other} have the same ${kind}`);
+    metaSeen.set(text, path);
   }
-  const url = `${SITE_URL}/${lang}${path}/`;
+  const url = `${SITE_URL}${path}`;
   // Homepage x-default is the language-detecting root; sub-pages default to EN
   // (matches public/sitemap.xml).
-  const xDefault = `${SITE_URL}/en${path}/`;
+  const xDefault = `${SITE_URL}${pathOf('en', page)}`;
   const ogLocale = seoMeta[lang].ogLocale;
-  const image = ogImagePath(lang, path);
+  const image = ogImagePath(lang, page || 'home');
   if (!existsSync(resolve(root, `public${image}`))) {
     throw new Error(`[prerender] missing share image public${image} (run "npm run og")`);
   }
@@ -82,8 +86,8 @@ function buildHead({ lang, path, title, description, keywords, ld }) {
     `<meta name="description" content="${escAttr(description)}" />`,
     keywords && `<meta name="keywords" content="${escAttr(keywords.join(','))}" />`,
     `<link rel="canonical" href="${url}" />`,
-    `<link rel="alternate" href="${SITE_URL}/en${path}/" hreflang="en" />`,
-    `<link rel="alternate" href="${SITE_URL}/hu${path}/" hreflang="hu" />`,
+    `<link rel="alternate" href="${SITE_URL}${pathOf('en', page)}" hreflang="en" />`,
+    `<link rel="alternate" href="${SITE_URL}${pathOf('hu', page)}" hreflang="hu" />`,
     `<link rel="alternate" href="${xDefault}" hreflang="x-default" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:url" content="${url}" />`,
@@ -106,7 +110,7 @@ function buildHead({ lang, path, title, description, keywords, ld }) {
 function buildHomeHead(lang) {
   const m = seoMeta[lang];
   return buildHead({
-    lang, path: '', title: m.title, description: m.description, keywords: m.keywords,
+    lang, title: m.title, description: m.description, keywords: m.keywords,
     ld: buildLdGraph(lang),
   });
 }
@@ -121,12 +125,11 @@ function projectMeta(lang, slug) {
 }
 
 function buildProjectHead(lang, slug) {
-  const path = slug ? `/projects/${slug}` : '/projects';
   const m = projectMeta(lang, slug);
   return buildHead({
-    lang, path, title: m.title, description: m.description,
+    lang, page: slug || 'projects', title: m.title, description: m.description,
     ld: buildLdGraph(lang, {
-      url: `${SITE_URL}/${lang}${path}/`, name: m.title, description: m.description,
+      url: `${SITE_URL}${projectPath(lang, slug)}`, name: m.title, description: m.description,
       type: m.type, about: m.about,
     }),
   });
@@ -137,13 +140,13 @@ function buildProjectHead(lang, slug) {
 function buildProjectContent(lang, slug) {
   const t = messages[lang];
   const parts = [];
-  parts.push(`<p class="eyebrow"><a href="/${lang}/projects/" style="color:inherit">${escHtml(t.navProjects)}</a></p>`);
+  parts.push(`<p class="eyebrow"><a href="${projectPath(lang)}" style="color:inherit">${escHtml(t.navProjects)}</a></p>`);
 
   if (!slug) {
     parts.push(`<h1>${escHtml(t.navProjects)}</h1>`);
     parts.push(`<p class="sub">${escHtml(t.portfolioIntro)}</p>`);
     for (const [s, cfg] of Object.entries(projectPages)) {
-      parts.push(`<h3><a href="/${lang}/projects/${s}/" style="color:inherit">${escRich(t[cfg.titleKey])}</a></h3>`);
+      parts.push(`<h3><a href="${projectPath(lang, s)}" style="color:inherit">${escRich(t[cfg.titleKey])}</a></h3>`);
       parts.push(`<p>${escRich(t[cfg.descKey])}</p>`);
     }
   } else {
@@ -207,7 +210,7 @@ function buildContent(lang) {
   }
   // Crawlable path into the project pages: non-JS crawlers (most AI bots)
   // only see this fallback, and the projects index links on to every page.
-  parts.push(`<p><a href="/${lang}/projects/" style="color:#93c5fd">${escHtml(t.navProjects)}</a></p>`);
+  parts.push(`<p><a href="${projectPath(lang)}" style="color:#93c5fd">${escHtml(t.navProjects)}</a></p>`);
 
   parts.push(`<h2>${escHtml(t.hireMeMain)}</h2>`);
   parts.push(`<p>${escHtml(t.hireMeText)}</p>`);
@@ -267,8 +270,7 @@ for (const lang of ['en', 'hu']) {
   writePage(lang, render(template, lang, buildHomeHead(lang), buildContent(lang)));
   count++;
   for (const slug of [null, ...Object.keys(projectPages)]) {
-    const dir = slug ? `${lang}/projects/${slug}` : `${lang}/projects`;
-    writePage(dir, render(template, lang, buildProjectHead(lang, slug), buildProjectContent(lang, slug)));
+    writePage(projectPath(lang, slug).slice(1), render(template, lang, buildProjectHead(lang, slug), buildProjectContent(lang, slug)));
     count++;
   }
 }
@@ -280,6 +282,13 @@ for (const code of [404, 500]) {
   writeFileSync(resolve(dist, `${code}.html`), errorDocument(code, 'en', messages.en));
   writeFileSync(resolve(dist, `hu/${code}.html`), errorDocument(code, 'hu', messages.hu));
 }
+
+// --- Redirects from the old Hungarian addresses (Netlify matches with and without the last slash) ---
+const redirectsFile = resolve(dist, '_redirects');
+const redirects = readFileSync(redirectsFile, 'utf8');
+const marker = '# <old-paths>';
+if (!redirects.includes(marker)) throw new Error(`[prerender] "${marker}" is missing from public/_redirects`);
+writeFileSync(redirectsFile, redirects.replace(marker, () => oldPaths().map(([from, to]) => `${from.slice(0, -1)}  ${to}  301`).join('\n')));
 
 // --- llms.txt (llmstxt.org): a plain-text map of the site for AI assistants.
 // Generated from the same config + i18n as the pages, so it cannot drift.
@@ -293,12 +302,12 @@ function buildLlmsTxt() {
     '',
     `${one(t.hireMeText)}`,
     '',
-    'The site is available in English (/en/) and Hungarian (/hu/); every page below has a Hungarian twin at the same path under /hu/.',
+    'The site is available in English (/en/) and Hungarian (/hu/); every page below has a Hungarian twin, linked from its <link rel="alternate" hreflang="hu">. All addresses: ' + `${SITE_URL}/sitemap.xml` + '',
     '',
     '## Main pages',
     '',
     `- [Home](${SITE_URL}/en/): ${one(seoMeta.en.description)}`,
-    `- [Projects](${SITE_URL}/en/projects/): ${one(t.portfolioIntro)}`,
+    `- [Projects](${SITE_URL}${projectPath('en')}): ${one(t.portfolioIntro)}`,
     '',
     '## Products',
     '',
@@ -307,7 +316,7 @@ function buildLlmsTxt() {
     '## Lab projects and write-ups',
     '',
     ...Object.entries(projectPages).map(([slug, cfg]) =>
-      `- [${one(t[cfg.titleKey])}](${SITE_URL}/en/projects/${slug}/): ${one(t[cfg.descKey])}`),
+      `- [${one(t[cfg.titleKey])}](${SITE_URL}${projectPath('en', slug)}): ${one(t[cfg.descKey])}`),
     '',
     '## Profiles',
     '',

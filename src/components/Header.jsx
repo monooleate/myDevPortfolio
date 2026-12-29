@@ -7,6 +7,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import Magyar from '../lang/hu.json';
 import English from '../lang/en.json';
 import { useContext } from 'react';
+import { pathIn } from '../config/paths';
 
 function Header({ appliedDark, adjustAppliedDark }) {
     const context = useContext(Context);
@@ -21,14 +22,7 @@ function Header({ appliedDark, adjustAppliedDark }) {
         } else {
             context.setMessages(Magyar);
         }
-        const currentPath = location.pathname;
-        if (currentPath.includes("/en")) {
-            navigate(currentPath.replace("/en", `/${newLocale}`));
-        } else if (currentPath.includes("/hu")) {
-            navigate(currentPath.replace("/hu", `/${newLocale}`));
-        } else {
-            navigate(`/${newLocale}${currentPath}`);
-        }
+        navigate(pathIn(newLocale, location.pathname));
     }
 
     return (

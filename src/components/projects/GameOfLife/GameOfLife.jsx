@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
+import { projectPath } from '../../../config/paths';
 import { createLife, parseRule, ruleText } from './life';
 import { PATTERNS, RULES } from './patterns';
 import { cellAt, createHistory, createPainter, drawChart, measure, wordCells } from './field';
@@ -304,7 +305,7 @@ export default function GameOfLife() {
       <header>
         <div className={`${WRAP} grid grid-cols-1 items-end gap-x-14 gap-y-3 py-[clamp(16px,2.4vw,32px)] md:grid-cols-2`}>
           <div className="min-w-0">
-            <Link to={`/${lang}/projects/`} className={`inline-block py-2 text-(--soft) underline underline-offset-[3px] hover:text-(--ink) ${FOCUS}`}>
+            <Link to={projectPath(lang)} className={`inline-block py-2 text-(--soft) underline underline-offset-[3px] hover:text-(--ink) ${FOCUS}`}>
               <FormattedMessage id="navProjects" />
             </Link>
             <h1 className="text-[clamp(30px,4.2vw,50px)] font-semibold leading-[1.03] tracking-tight text-balance"><FormattedMessage id="glTitle" /></h1>
@@ -428,7 +429,7 @@ export default function GameOfLife() {
             <p className={SOFT}>
               <FormattedMessage id="glAboutText3" values={{
                 ...rich,
-                jam: (chunks) => <Link to={`/${lang}/projects/traffic-jam/`} className={`text-(--ink) underline underline-offset-[3px] ${FOCUS}`}>{chunks}</Link>,
+                jam: (chunks) => <Link to={projectPath(lang, 'traffic-jam')} className={`text-(--ink) underline underline-offset-[3px] ${FOCUS}`}>{chunks}</Link>,
               }} />
             </p>
           </div>

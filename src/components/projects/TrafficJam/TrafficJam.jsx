@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
+import { projectPath } from '../../../config/paths';
 import { DT, createRing, evenSpeed, growthRate } from './idm';
 import { createRecorder } from './recorder';
 import { createDisc, HIST_IN } from './disc';
@@ -249,7 +250,7 @@ export default function TrafficJam() {
         <div className={`${WRAP} grid grid-cols-1 gap-x-12 gap-y-7 py-[clamp(20px,3vw,40px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]`}>
           <div className="min-w-0 self-end">
             <Link
-              to={`/${lang}/projects/`}
+              to={projectPath(lang)}
               className={`inline-block py-2 text-(--soft) underline underline-offset-[3px] hover:text-(--ink) ${FOCUS}`}
             >
               <FormattedMessage id="navProjects" />

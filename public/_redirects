@@ -13,6 +13,10 @@ http://jmeszaros.dev/*         https://jmeszaros.dev/:splat    301!
 # 200 URL, so canonical / hreflang / sitemap / internal links all use it
 # (see SEO.jsx, scripts/prerender.mjs, public/sitemap.xml).
 
+# --- Old Hungarian project addresses (/hu/projects/...) ---
+# Written here at build time by scripts/prerender.mjs from src/config/paths.js.
+# <old-paths>
+
 # --- Unknown addresses: a real 404 (must remain last) ---
 # There is deliberately no SPA fallback (`/* /index.html 200`): it answered every
 # mistyped address with the homepage and status 200 (a "soft 404"). Every valid

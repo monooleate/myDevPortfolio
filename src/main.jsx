@@ -1,10 +1,11 @@
 import { useEffect, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createBrowserRouter, RouterProvider, useNavigate, useParams } from "react-router-dom";
+import { createBrowserRouter, RouterProvider, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 
 import LanguageWrapper from "./components/LanguageWrapper.jsx";
 import ErrorPage from './components/ErrorPage';
 import PreLoader from './components/Preloader.jsx'
+import { projectPath, readPath } from './config/paths'
 import './index.css'
 
 const LayoutForProjects = lazy(() => import('./components/projects/LayoutForProjects'))
@@ -48,6 +49,46 @@ const ValidateLanguage = ({ children }) => {
   return children;
 };
 
+// Project pages by English slug; the addresses in both languages are in config/paths.js.
+const pages = {
+  pathfinder: MazeGrid,
+  weather: WeatherApp,
+  markdown: MarkdownPreviewer,
+  colors: ColorGenerator,
+  calculator: Calculator,
+  pomodoro: PomodoroTimer,
+  molecular: MolecularWeight,
+  'group-testing': GroupTesting,
+  'black-hole': BlackHole,
+  'traffic-jam': TrafficJam,
+  'game-of-life': GameOfLife,
+  'factory-line': FactoryLine,
+  'cutting-stock': CuttingStock,
+  'meat-stall': MeatHeat,
+  'humanity-hourglass': Hourglass,
+  metronomes: Metronomes,
+  'turing-patterns': TuringPatterns,
+  'ant-colony': AntColony,
+  'clay-pot-bbq': ClayPotBbq,
+};
+
+const ProjectPage = () => {
+  const { slug } = readPath(useLocation().pathname);
+  const Page = slug ? pages[slug] : Portfolio;
+  return <Page />;
+};
+
+// Unknown address: 404. An old Hungarian one: on to the new (Netlify already
+// does this with a 301; this covers the dev server and links inside the app).
+const KnownPath = ({ children }) => {
+  const { pathname, search, hash } = useLocation();
+  const page = readPath(pathname);
+  if (!page) return <ErrorPage />;
+  const path = projectPath(page.lang, page.slug);
+  if (path.slice(0, -1) !== pathname.replace(/\/$/, '')) return <Navigate to={path + search + hash} replace />;
+  return children;
+};
+
 const router = createBrowserRouter([
   {
     path: '/:lang',
@@ -65,95 +106,14 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />
   },
   {
-    path: '/:lang/projects',
+    path: '/:lang/:section/:word?',
     element: (
-      <ValidateLanguage>
+      <KnownPath>
         <Suspense fallback={<PreLoader />}>
           <LayoutForProjects />
         </Suspense>
-     </ValidateLanguage>),
-    children: [
-      {
-        path:'',
-        element: <Portfolio />
-      },
-      {
-        path:'pathfinder',
-        element: <MazeGrid />
-      },
-      {
-        path:'weather',
-        element: <WeatherApp />
-      },
-      {
-        path:'markdown',
-        element: <MarkdownPreviewer />
-      },
-      {
-        path:'colors',
-        element: <ColorGenerator />
-      },
-      {
-        path:'calculator',
-        element: <Calculator />
-      },
-      {
-        path:'pomodoro',
-        element: <PomodoroTimer />
-      },
-      {
-        path:'molecular',
-        element: <MolecularWeight />
-      },
-      {
-        path:'group-testing',
-        element: <GroupTesting />
-      },
-      {
-        path:'black-hole',
-        element: <BlackHole />
-      },
-      {
-        path:'traffic-jam',
-        element: <TrafficJam />
-      },
-      {
-        path:'game-of-life',
-        element: <GameOfLife />
-      },
-      {
-        path:'factory-line',
-        element: <FactoryLine />
-      },
-      {
-        path:'cutting-stock',
-        element: <CuttingStock />
-      },
-      {
-        path:'meat-stall',
-        element: <MeatHeat />
-      },
-      {
-        path:'humanity-hourglass',
-        element: <Hourglass />
-      },
-      {
-        path:'metronomes',
-        element: <Metronomes />
-      },
-      {
-        path:'turing-patterns',
-        element: <TuringPatterns />
-      },
-      {
-        path:'ant-colony',
-        element: <AntColony />
-      },
-      {
-        path:'clay-pot-bbq',
-        element: <ClayPotBbq />
-      },
-    ],
+      </KnownPath>),
+    children: [{ path: '', element: <ProjectPage /> }],
     errorElement: <ErrorPage/>
   },
 ]);

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { projectPath } from '../config/paths';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faArrowRight,
@@ -276,7 +277,7 @@ const projects = [
         titleKey: 'portfolio2',
         descKey: 'portfolio2Intro',
         actionKey: 'portfolio2Action',
-        route: '/projects/pathfinder',
+        page: 'pathfinder',
         techStack: ['React', 'BFS', 'DFS'],
         icon: faCode,
         color: 'from-purple-500 to-pink-500',
@@ -287,7 +288,7 @@ const projects = [
         titleKey: 'portfolio3',
         descKey: 'portfolio3Intro',
         actionKey: 'portfolio3Action',
-        route: '/projects/weather',
+        page: 'weather',
         techStack: ['React', 'OpenWeatherMap'],
         icon: faCloudSun,
         color: 'from-sky-500 to-blue-500',
@@ -298,7 +299,7 @@ const projects = [
         titleKey: 'portfolio4',
         descKey: 'portfolio4Intro',
         actionKey: 'portfolio4Action',
-        route: '/projects/markdown',
+        page: 'markdown',
         techStack: ['React', 'Markdown'],
         icon: faCode,
         color: 'from-emerald-500 to-teal-500',
@@ -309,7 +310,7 @@ const projects = [
         titleKey: 'portfolio5',
         descKey: 'portfolio5Intro',
         actionKey: 'portfolio5Action',
-        route: '/projects/colors',
+        page: 'colors',
         techStack: ['React', 'HSL'],
         icon: faPalette,
         color: 'from-orange-500 to-red-500',
@@ -320,7 +321,7 @@ const projects = [
         titleKey: 'portfolio6',
         descKey: 'portfolio6Intro',
         actionKey: 'portfolio6Action',
-        route: '/projects/calculator',
+        page: 'calculator',
         techStack: ['React', 'JavaScript'],
         icon: faCalculator,
         color: 'from-indigo-500 to-purple-500',
@@ -331,7 +332,7 @@ const projects = [
         titleKey: 'portfolio7',
         descKey: 'portfolio7Intro',
         actionKey: 'portfolio7Action',
-        route: '/projects/pomodoro',
+        page: 'pomodoro',
         techStack: ['React', 'SVG'],
         icon: faClock,
         color: 'from-rose-500 to-pink-500',
@@ -342,7 +343,7 @@ const projects = [
         titleKey: 'portfolio8',
         descKey: 'portfolio8Intro',
         actionKey: 'portfolio8Action',
-        route: '/projects/molecular',
+        page: 'molecular',
         techStack: ['React', 'Chemistry'],
         icon: faFlask,
         color: 'from-teal-500 to-emerald-500',
@@ -353,7 +354,7 @@ const projects = [
         titleKey: 'portfolio9',
         descKey: 'portfolio9Intro',
         actionKey: 'portfolio9Action',
-        route: '/projects/group-testing',
+        page: 'group-testing',
         techStack: ['React', 'Math', 'SVG'],
         icon: faWineBottle,
         color: 'from-red-500 to-rose-600',
@@ -364,7 +365,7 @@ const projects = [
         titleKey: 'portfolio10',
         descKey: 'portfolio10Intro',
         actionKey: 'portfolio10Action',
-        route: '/projects/black-hole',
+        page: 'black-hole',
         techStack: ['React', 'three.js', 'GLSL'],
         icon: faHurricane,
         color: 'from-blue-500 to-indigo-700',
@@ -375,7 +376,7 @@ const projects = [
         titleKey: 'portfolio12',
         descKey: 'portfolio12Intro',
         actionKey: 'portfolio12Action',
-        route: '/projects/traffic-jam',
+        page: 'traffic-jam',
         techStack: ['React', 'WebGL 2', 'Math'],
         icon: faCarSide,
         color: 'from-amber-400 to-rose-500',
@@ -386,7 +387,7 @@ const projects = [
         titleKey: 'portfolio13',
         descKey: 'portfolio13Intro',
         actionKey: 'portfolio13Action',
-        route: '/projects/game-of-life',
+        page: 'game-of-life',
         techStack: ['React', 'Canvas', 'Math'],
         icon: faSeedling,
         color: 'from-lime-500 to-teal-600',
@@ -397,7 +398,7 @@ const projects = [
         titleKey: 'portfolio14',
         descKey: 'portfolio14Intro',
         actionKey: 'portfolio14Action',
-        route: '/projects/factory-line',
+        page: 'factory-line',
         techStack: ['React', 'Canvas', 'Queueing'],
         icon: faIndustry,
         color: 'from-orange-500 to-amber-700',
@@ -408,7 +409,7 @@ const projects = [
         titleKey: 'portfolio15',
         descKey: 'portfolio15Intro',
         actionKey: 'portfolio15Action',
-        route: '/projects/cutting-stock',
+        page: 'cutting-stock',
         techStack: ['React', 'SVG', 'Optimization'],
         icon: faRulerCombined,
         color: 'from-violet-500 to-amber-600',
@@ -419,7 +420,7 @@ const projects = [
         titleKey: 'portfolio16',
         descKey: 'portfolio16Intro',
         actionKey: 'portfolio16Action',
-        route: '/projects/meat-stall',
+        page: 'meat-stall',
         techStack: ['React', 'Canvas', 'Physics'],
         icon: faTemperatureHigh,
         color: 'from-red-500 to-orange-500',
@@ -430,7 +431,7 @@ const projects = [
         titleKey: 'portfolio17',
         descKey: 'portfolio17Intro',
         actionKey: 'portfolio17Action',
-        route: '/projects/metronomes',
+        page: 'metronomes',
         techStack: ['React', 'Canvas', 'Web Audio'],
         icon: faMusic,
         color: 'from-pink-500 to-indigo-500',
@@ -441,7 +442,7 @@ const projects = [
         titleKey: 'portfolio20',
         descKey: 'portfolio20Intro',
         actionKey: 'portfolio20Action',
-        route: '/projects/humanity-hourglass',
+        page: 'humanity-hourglass',
         techStack: ['React', 'WebGL', 'Data'],
         icon: faHourglassHalf,
         color: 'from-amber-500 to-purple-900',
@@ -452,7 +453,7 @@ const projects = [
         titleKey: 'portfolio18',
         descKey: 'portfolio18Intro',
         actionKey: 'portfolio18Action',
-        route: '/projects/turing-patterns',
+        page: 'turing-patterns',
         techStack: ['React', 'WebGL', 'Math'],
         icon: faPaw,
         color: 'from-yellow-500 to-stone-700',
@@ -463,7 +464,7 @@ const projects = [
         titleKey: 'portfolio19',
         descKey: 'portfolio19Intro',
         actionKey: 'portfolio19Action',
-        route: '/projects/ant-colony',
+        page: 'ant-colony',
         techStack: ['React', 'Canvas', 'Agents'],
         icon: faBug,
         color: 'from-lime-600 to-amber-600',
@@ -474,7 +475,7 @@ const projects = [
         titleKey: 'portfolio11',
         descKey: 'portfolio11Intro',
         actionKey: 'portfolio11Action',
-        route: '/projects/clay-pot-bbq',
+        page: 'clay-pot-bbq',
         techStack: ['Node.js', 'PDFKit', 'MuPDF'],
         icon: faFire,
         color: 'from-orange-500 to-red-600',
@@ -507,10 +508,10 @@ function ProjectCard({ project, lang, className = '' }) {
     const intl = useIntl();
     const [imgError, setImgError] = useState(false);
     const hasLinks = Array.isArray(project.links) && project.links.length > 0;
-    const isInternal = !!project.route;
-    const isDiscuss = !project.href && !project.route && !hasLinks; // e.g. OPEREX — no public URL yet
+    const isInternal = !!project.page;
+    const isDiscuss = !project.href && !project.page && !hasLinks; // e.g. OPEREX — no public URL yet
     const href = isInternal
-        ? `/${lang}${project.route}/`
+        ? projectPath(lang, project.page)
         : isDiscuss
             ? `/${lang}/#contact`
             : project.href;

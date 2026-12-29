@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useOutletContext, useParams } from 'react-router-dom';
+import { projectPath } from '../../../config/paths';
 import { cook, frameAt } from './heat';
 import { LOOK, createCut, drawChart, scaleCss } from './draw';
 import { Figure, Guide, H2, Head, Key, MAIN, PAD, Page, SOFT, Section, Slider, Toggle, WRAP, Words, calm, inside, useLoop } from '../lab/kit';
@@ -148,7 +149,7 @@ export default function MeatHeat() {
       </section>
 
       <Section>
-        <Words title="mhMathTitle" texts={['mhMath1', 'mhMath2']} values={{ bbq: inside(`/${lang}/projects/clay-pot-bbq/`) }}>
+        <Words title="mhMathTitle" texts={['mhMath1', 'mhMath2']} values={{ bbq: inside(projectPath(lang, 'clay-pot-bbq')) }}>
           <math display="block" className="mt-5 w-fit max-w-full overflow-x-auto overflow-y-hidden py-1.5 text-[1.3rem]">
             <mfrac><mrow><mo>∂</mo><mi>T</mi></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac><mo>=</mo><mfrac><mi>α</mi><mi>r</mi></mfrac>
             <mfrac><mo>∂</mo><mrow><mo>∂</mo><mi>r</mi></mrow></mfrac><mo>(</mo><mi>r</mi><mfrac><mrow><mo>∂</mo><mi>T</mi></mrow><mrow><mo>∂</mo><mi>r</mi></mrow></mfrac><mo>)</mo>

@@ -367,6 +367,24 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/ant-colony/"/>
   </url>
   <url>
+    <loc>https://jmeszaros.dev/en/projects/sixty-kilometres/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/sixty-kilometres/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/hatvan-kilometer/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/sixty-kilometres/"/>
+  </url>
+  <url>
+    <loc>https://jmeszaros.dev/hu/projektek/hatvan-kilometer/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://jmeszaros.dev/en/projects/sixty-kilometres/"/>
+    <xhtml:link rel="alternate" hreflang="hu"        href="https://jmeszaros.dev/hu/projektek/hatvan-kilometer/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jmeszaros.dev/en/projects/sixty-kilometres/"/>
+  </url>
+  <url>
     <loc>https://jmeszaros.dev/en/projects/humanity-hourglass/</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>

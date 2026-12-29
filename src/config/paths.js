@@ -27,6 +27,7 @@ const HU = {
   'meat-stall': 'hus-maghomerseklet',
   metronomes: 'metronomok',
   'humanity-hourglass': 'homokora',
+  'sixty-kilometres': 'hatvan-kilometer',
   'turing-patterns': 'turing-mintak',
   'ant-colony': 'hangyaboly',
   'clay-pot-bbq': 'agyagcserep-bbq',

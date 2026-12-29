@@ -39,7 +39,7 @@ const ACCENT = {
   home: '#3b82f6', projects: '#3b82f6', pathfinder: '#a855f7', weather: '#0ea5e9', markdown: '#10b981',
   colors: '#f97316', calculator: '#6366f1', pomodoro: '#f43f5e', molecular: '#14b8a6',
   'group-testing': '#ef4444', 'black-hole': '#3b82f6', 'traffic-jam': '#ffc44d', 'game-of-life': '#7be495',
-  'factory-line': '#ff8a3d', 'cutting-stock': '#b79bff', 'meat-stall': '#ff8a50', 'metronomes': '#f472b6', 'turing-patterns': '#f5b84a', 'ant-colony': '#a3e635',
+  'factory-line': '#ff8a3d', 'cutting-stock': '#b79bff', 'meat-stall': '#ff8a50', 'metronomes': '#f472b6', 'turing-patterns': '#f5b84a', 'ant-colony': '#a3e635', 'humanity-hourglass': '#ffb454',
   'clay-pot-bbq': '#f97316',
 };
 
@@ -60,6 +60,7 @@ const LAB = {
   'meat-stall': { ready: `const i = document.querySelector('article input[type=range]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, i.max * 0.42); i.dispatchEvent(new Event('input', { bubbles: true }));`, css: 'left:600px;top:20px;width:600px;height:590px', wait: 800 },
   metronomes: { css: 'left:560px;top:30px;width:680px;height:570px', wait: 1500 },
   'turing-patterns': { css: 'left:0;top:0;width:1200px;height:630px', wait: 7000, shade: true },
+  'humanity-hourglass': { css: 'left:560px;top:0;width:640px;height:630px', wait: 2500 },
   'ant-colony': { css: 'left:540px;top:125px;width:680px;height:381px', wait: 9000 },
 };
 

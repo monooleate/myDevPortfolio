@@ -22,6 +22,7 @@ const GameOfLife = lazy(() => import('./components/projects/GameOfLife/GameOfLif
 const FactoryLine = lazy(() => import('./components/projects/FactoryLine/FactoryLine'))
 const CuttingStock = lazy(() => import('./components/projects/CuttingStock/CuttingStock'))
 const MeatHeat = lazy(() => import('./components/projects/MeatHeat/MeatHeat'))
+const Hourglass = lazy(() => import('./components/projects/Hourglass/Hourglass'))
 const Metronomes = lazy(() => import('./components/projects/Metronomes/Metronomes'))
 const TuringPatterns = lazy(() => import('./components/projects/TuringPatterns/TuringPatterns'))
 const AntColony = lazy(() => import('./components/projects/AntColony/AntColony'))
@@ -131,6 +132,10 @@ const router = createBrowserRouter([
       {
         path:'meat-stall',
         element: <MeatHeat />
+      },
+      {
+        path:'humanity-hourglass',
+        element: <Hourglass />
       },
       {
         path:'metronomes',

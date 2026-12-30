@@ -1,7 +1,9 @@
+import { Buffer } from 'node:buffer';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BENCHMARKS, END, ERAS, GRAIN, PER_SECOND, inYear, whenBorn, mixAhead, stillAlive, whenDead, younger, yearOf } from './people.js';
 import { GLASS, createSand, findTop, halfWidth } from './sand.js';
+import { picturePdf } from './pdf.js';
 
 const near = (a, b, rel) => assert.ok(Math.abs(a - b) <= Math.abs(b) * rel + 1e-6, `${a} is not near ${b}`);
 
@@ -111,4 +113,21 @@ test('layers follow each other in time', () => {
     assert.ok(!i || e.dead > ERAS[i - 1].dead);
     assert.ok(Math.abs(whenDead(e.dead) - e.year) < 2 + Math.abs(e.year) * 1e-3);
   });
+});
+
+test('the PDF is one whole page, and its table of contents points at the objects', () => {
+  const jpeg = Uint8Array.from({ length: 999 }, (_, i) => (i * 37) % 256);
+  for (const page of [[210, 297], [297, 420]]) {
+    const pdf = Buffer.from(picturePdf({ jpeg, w: 3308, h: 4678, page, title: 'Őrült űr', date: new Date(0) }));
+    const text = pdf.toString('latin1');
+    const table = Number(text.match(/startxref\n(\d+)/)[1]);
+    assert.equal(text.slice(table, table + 4), 'xref');
+    const starts = [...text.slice(table).matchAll(/^(\d{10}) 00000 n $/gm)].map((m) => Number(m[1]));
+    assert.equal(starts.length, 6);
+    starts.forEach((s, i) => assert.ok(text.startsWith(`${i + 1} 0 obj\n`, s), `object ${i + 1}`));
+    const [, w, h] = text.match(/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/).map(Number);
+    assert.ok(Math.abs(w - (page[0] / 25.4) * 72) < 0.01 && Math.abs(h - (page[1] / 25.4) * 72) < 0.01);
+    assert.ok(pdf.includes(Buffer.from(jpeg)) && text.includes('/Length 999 ') && text.includes('<FEFF0150'));
+    assert.ok(Math.abs(3308 / 4678 - w / h) < 0.001, 'the picture would be stretched');
+  }
 });

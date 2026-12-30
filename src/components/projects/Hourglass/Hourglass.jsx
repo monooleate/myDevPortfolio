@@ -19,7 +19,7 @@ const SLICES = 16; // of the sand of the future, see mixAhead
 const CLOSE = 3; // from this near one falling grain is one person
 const ROUND = `grid h-11 w-11 place-items-center rounded-full border border-(--line) bg-(--panel) text-xl leading-none text-(--ink) disabled:opacity-45 ${FOCUS}`;
 const FIRST = 1920; // earliest year of birth we ask for
-const GUIDE = ['hgGuideTime', 'hgGuideAhead', 'hgGuideNear', 'hgGuideZoom', 'hgGuideTouch', 'hgGuideYou', 'hgGuideSound'];
+const GUIDE = ['hgGuideTime', 'hgGuideAhead', 'hgGuideNear', 'hgGuideZoom', 'hgGuideTouch', 'hgGuideYou', 'hgGuidePrint', 'hgGuideSound'];
 const FACTS = [1, 2, 3];
 const OWID = 'https://ourworldindata.org/the-future-is-vast';
 const PRB = 'https://www.prb.org/articles/how-many-people-have-ever-lived-on-earth/';
@@ -95,6 +95,7 @@ export default function Hourglass() {
   const [failed, setFailed] = useState(false);
   const [tip, setTip] = useState(null);
   const [birth, setBirth] = useState('');
+  const [printing, setPrinting] = useState('');
 
   const read = () => setNow({ at: sim.at, state: sim.state, born: sim.flow.born, died: sim.flow.died, story: sim.story, ahead: sim.ahead, still: sim.still(), k: (sim.flight?.to ?? sim.camera).k });
   const hush = () => sound.current?.level(!sim.ui.play ? 0 : sim.close ? 0.002 : 0.016);
@@ -320,6 +321,18 @@ export default function Hourglass() {
     }
     sim.dirty = true;
   };
+  const print = async (paper) => {
+    setPrinting('Busy');
+    await new Promise((done) => setTimeout(done, 60)); // first let the page say that it is working
+    try {
+      const { savePoster } = await import('./poster');
+      await savePoster({ paper, lang, sand: sim.sand, born: known ? born : 0, title: intl.formatMessage({ id: 'hgTitle' }), name: intl.formatMessage({ id: 'hgPosterFile' }), words: (id, values) => intl.formatMessage({ id }, values), number: billion });
+      setPrinting('Done');
+    } catch (e) {
+      console.error(e);
+      setPrinting('Fail');
+    }
+  };
   const order = known ? inYear(Math.min(born + 0.5, sim.today.year)).born : 0;
   const billion = (n) => intl.formatNumber(n / 1e9, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -391,6 +404,7 @@ export default function Hourglass() {
               <Toggle on={ui.names} onClick={() => patch({ names: !ui.names })} label="hgNames" />
               <Toggle on={ui.play} onClick={() => patch({ play: !ui.play })} label="hgMove" />
               <Toggle on={ui.sound} onClick={toggleSound} label="hgSound" />
+              <a href="#hg-print" className={`${BTN} inline-flex items-center`}><FormattedMessage id="hgPrintLink" /></a>
             </div>
             <p aria-live="polite" className="mt-4 min-h-[3.2em] max-w-[52ch] text-(--soft)"><FormattedMessage id={state} /></p>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -434,6 +448,21 @@ export default function Hourglass() {
               ))}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="hg-print" className={PAD}>
+        <div className={`${WRAP} grid grid-cols-1 gap-x-14 gap-y-6 md:grid-cols-2`}>
+          <div className="min-w-0">
+            <h2 id="hg-print" className={`${H2} scroll-mt-24`}><FormattedMessage id="hgPrintTitle" /></h2>
+            <p className={SOFT}><FormattedMessage id="hgPrintText" /></p>
+          </div>
+          <div className="min-w-0 md:self-center">
+            <div className="flex flex-wrap gap-3">
+              {['a4', 'a3'].map((paper) => <button key={paper} type="button" disabled={printing === 'Busy'} onClick={() => print(paper)} data-umami-event="hourglass-poster" data-umami-event-paper={paper} className={MAIN}><FormattedMessage id={`hgPrint_${paper}`} /></button>)}
+            </div>
+            <p aria-live="polite" className="mt-3 min-h-[3.2em] max-w-[52ch] text-(--soft)"><FormattedMessage id={`hgPrint${printing || (known ? 'You' : 'Hint')}`} /></p>
+          </div>
         </div>
       </section>
 

@@ -207,11 +207,12 @@ export function createGlass(canvas, order) {
 
   /**
    * view: { x, y } screen place (CSS px) of the cell { cx, cy }, and `zoom` in CSS px
-   * per cell. list: falling grains as x, y, r, g, b, size.
+   * per cell. For a picture to be saved, size: its width and height, then all of these
+   * are in its own pixels. list: falling grains as x, y, r, g, b, size.
    */
   const show = (view, { dead, alive, eras, mine, bg, dark, time, future }, list) => {
-    const [cw, ch] = [canvas.clientWidth, canvas.clientHeight];
-    const d = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(BIG / (cw * ch)));
+    const [cw, ch] = view.size ?? [canvas.clientWidth, canvas.clientHeight];
+    const d = view.size ? 1 : Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(BIG / (cw * ch)));
     const w = Math.round(cw * d);
     const h = Math.round(ch * d);
     if (canvas.width !== w || canvas.height !== h) {
@@ -232,7 +233,7 @@ export function createGlass(canvas, order) {
     gl.uniform1f(at.alive, alive);
     gl.uniform1f(at.time, time);
     gl.uniform1f(at.dark, dark ? 1 : 0);
-    gl.uniform1f(at.grain, d);
+    gl.uniform1f(at.grain, view.grain ?? d);
     gl.uniform1fv(at.eras, eras);
     gl.uniform1f(at.ahead, future.ahead);
     gl.uniform1f(at.still, future.still);

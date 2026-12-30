@@ -6,7 +6,7 @@ export const AGE = 13.787e9; // years, Planck 2018
 export const KM = 60;
 export const PER_KM = AGE / KM; // years in one kilometre
 export const END = 107; // where the road reaches the Balaton
-export const SMALLEST = 3.4e-7; // km left where the journey to today stops
+export const REST = 6e-4; // km left where the car stops: from here the last 40 cm are lifted out
 export const THIS_YEAR = new Date().getFullYear();
 
 /** Kilometres between today and something that happened so many years ago. */
@@ -35,8 +35,13 @@ export const TOWNS = [['Budapest', 1.4], ['Diósd', 15.4], ['Érd', 19.3], ['Tá
   .map(([name, km]) => ({ name, km }));
 
 // ---- the journey: at = 0..1 from the Big Bang to today, 1..2 from today to the lake ----
-const A = 0.08; // until here the first 600 m, ever faster
-const B = 0.5; // until here at an even pace, after it ever slower
+const A = 0.095; // until here the first 600 m, ever faster
+const B = 0.59; // until here at an even pace, after it ever slower
+const S = 0.92; // here the car has stopped, and the last piece is lifted out
+const Q = 0.12; // share of the slow part in which it brakes
+const M = 1 / (1 - Q / 2);
+const brake = (t) => (t < 1 - Q ? M * t : 1 - (M * (1 - t) ** 2) / (2 * Q));
+const unbrake = (g) => (g < M * (1 - Q) ? g / M : 1 - Math.sqrt((2 * Q * (1 - g)) / M));
 const FROM = 0.0002;
 const SLOW = 0.6;
 const LAST = 2.5;
@@ -49,7 +54,8 @@ export function kmAt(at) {
   if (at <= 0) return 0;
   if (at < A) return power(FROM, SLOW, at / A);
   if (at < B) return SLOW + ((at - A) / (B - A)) * (KM - LAST - SLOW);
-  if (at <= 1) return KM - power(LAST, SMALLEST, (at - B) / (1 - B));
+  if (at < S) return KM - power(LAST, REST, brake((at - B) / (S - B)));
+  if (at <= 1) return KM - REST;
   const t = Math.min(1, at - 1);
   return KM + (t < F ? power(DAWN, LAST, t / F) : LAST + ((t - F) / (1 - F)) * (END - KM - LAST));
 }
@@ -57,13 +63,18 @@ export function atOf(km) {
   if (km <= FROM) return 0;
   if (km < SLOW) return A * share(FROM, SLOW, km);
   if (km < KM - LAST) return A + ((km - SLOW) / (KM - LAST - SLOW)) * (B - A);
-  if (km <= KM) return Math.min(1, B + (1 - B) * share(LAST, SMALLEST, Math.max(SMALLEST, KM - km)));
+  if (km < KM - REST * (1 + 1e-9)) return B + (S - B) * unbrake(share(LAST, REST, KM - km));
+  if (km <= KM) return S;
   const over = Math.min(END - KM, km - KM);
   return 1 + (over < LAST ? Math.max(0, F * share(DAWN, LAST, Math.max(DAWN, over))) : F + ((over - LAST) / (END - KM - LAST)) * (1 - F));
 }
 
+/** How far the lifting out of the last piece has got, 0..1. */
+export const foldOf = (at) => (at > 1 ? 0 : Math.max(0, (at - S) / (1 - S)));
+
+export const VIEW = 17.5; // near today it is always this far ahead
 /** Road widths (half) per kilometre: near today we look ever closer. */
-export const scaleAt = (km, base) => Math.max(base, 17.5 / Math.max(SMALLEST, Math.abs(KM - km)));
+export const scaleAt = (km, base) => Math.max(base, VIEW / Math.max(REST, Math.abs(KM - km)));
 
 // ---- the bends ----
 const STEP = 0.1;

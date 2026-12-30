@@ -49,11 +49,11 @@ export function createSound() {
   const set = (g, v) => g.setTargetAtTime(v, audio.currentTime, 0.5);
   return {
     mood(m, moving) {
-      const near = 1 - m.close;
+      const near = 1 - 0.8 * m.fly;
       set(wind, (0.012 + (moving ? 0.045 : 0)) * near * (1 - m.space * 0.8) + 0.06 * m.lava + 0.12 * m.flash);
       set(sea, 0.075 * Math.max(m.seaL, m.seaR) * near);
       set(bugs, 0.006 * m.green * near * (1 - m.flash));
-      space.forEach((g, i) => set(g, (0.05 - i * 0.012) * Math.max(m.space * m.road, m.ember, m.close * 0.5)));
+      space.forEach((g, i) => set(g, (0.05 - i * 0.012) * Math.max(m.space * m.road, m.ember, m.fly * 0.5)));
     },
     close: () => audio.close(),
   };

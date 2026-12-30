@@ -2,17 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { projectPath } from '../../../config/paths';
-import { END, FUTURE, KM, LINE, PAST, SMALLEST, THIS_YEAR, TOWNS, atOf, back, bendAt, heading, inUnit, kmAt, pointAt, scaleAt, stationAt, yearsLeft } from './road';
-import { moodAt } from './mood';
+import { END, FUTURE, KM, LINE, PAST, REST, THIS_YEAR, TOWNS, VIEW, atOf, back, bendAt, foldOf, heading, inUnit, kmAt, pointAt, scaleAt, sideAt, stationAt, yearsLeft } from './road';
+import { AHEAD_OF_CUT, CUT, LABEL, LENS, LONG, SHORT, boardOf, inverse, poseOf } from './board';
+import { moodAt, ramp } from './mood';
 import { createRoad } from './renderer';
-import { drawMarks, drawThings } from './things';
+import { drawBoard, drawThings } from './things';
 import { createSound } from './sound';
 import { fit } from '../lab/canvas';
 import { BTN, FOCUS, Guide, H2, MAIN, PAD, Page, SOFT, Section, Slider, Toggle, WRAP, Words, calm, cited, inside, useLoop } from '../lab/kit';
 
 const THEME = '[--bg:#f1f3f8] [--alt:#e3e7f0] [--panel:#ffffff] [--ink:#131a2c] [--soft:#4c5670] [--line:#838da6] [--hot:#a8420f] [--on-hot:#ffffff]'
   + ' dark:[--bg:#0a0c17] dark:[--alt:#12162a] dark:[--panel:#181d33] dark:[--ink:#eff2fc] dark:[--soft:#b4bcd4] dark:[--line:#5b6685] dark:[--hot:#ffb066] dark:[--on-hot:#2a1300]';
-const STORY = 85; // seconds from the Big Bang to today
+const STORY = 73; // seconds from the Big Bang to today, the last six for the last 40 cm
 const AHEAD = 40; // and from today to the lake
 const PACES = [['walk', 5], ['bike', 18], ['car', 80]]; // km/h
 const FILM = 7; // half road widths per km: the bends of many kilometres are seen together
@@ -22,7 +23,7 @@ const FIRST = 1920; // earliest year of birth we ask for
 const PARTS = [['space', 0, PAST.find((s) => s.id === 'earth').km, '#8f7bff'], ['bare', PAST.find((s) => s.id === 'earth').km, PAST.find((s) => s.id === 'life').km, '#ff7a3c'],
   ['cells', PAST.find((s) => s.id === 'life').km, PAST.find((s) => s.id === 'cambrian').km, '#2f9fd6'], ['life', PAST.find((s) => s.id === 'cambrian').km, KM, '#3fae57'], ['ahead', KM, END, '#9aa2b5']];
 const OWN = ['earth', 'life', 'cambrian', 'impact', 'homo', 'sapiens', 'farming', 'writing', 'steam', 'lifetime'];
-const GUIDE = ['skGuidePlay', 'skGuideTown', 'skGuidePace', 'skGuideYou', 'skGuideAhead', 'skGuideSound'];
+const GUIDE = ['skGuidePlay', 'skGuideTown', 'skGuidePace', 'skGuideEnd', 'skGuideYou', 'skGuideAhead', 'skGuideSound'];
 const WIKI = 'https://en.wikipedia.org/wiki/';
 const LINKS = {
   film: cited('https://www.thisiscolossal.com/2023/05/to-scale-time/'),
@@ -32,7 +33,7 @@ const LINKS = {
 };
 
 function createSim() {
-  const sim = { gl: null, dirty: true, at: 0, km: 0, ahead: false, moving: !calm(), pace: 'film', base: FILM, odo: 0, time: 0, mine: 0, sound: false, beat: 0 };
+  const sim = { gl: null, dirty: true, at: 0, km: 0, ahead: false, moving: !calm(), pace: 'film', base: FILM, odo: 0, time: 0, mine: 0, box: null, pick: '', beat: 0 };
   if (calm()) sim.at = atOf(0.05);
   sim.km = kmAt(sim.at);
   sim.go = (at) => {
@@ -44,12 +45,12 @@ function createSim() {
   return sim;
 }
 
-function viewOf(canvas, left) {
+function viewOf(canvas) {
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
   const wide = w > 900;
   const hz = h * (wide ? 0.55 : 0.6);
-  return { w, h, hz, cx: w * (wide ? 0.57 : 0.55), rw: w * (wide ? 0.3 : 0.52), fall: (h - hz) * 1.12, px: (w * 0.8) / (Math.max(SMALLEST, Math.abs(left)) * 1.5e6), edge: w * (wide ? 0.95 : 0.9) };
+  return { w, h, hz, cx: w * (wide ? 0.57 : 0.55), rw: w * (wide ? 0.3 : 0.52), fall: (h - hz) * 1.12 };
 }
 
 // the map: the line of the road, 1 unit = 1 km
@@ -58,6 +59,28 @@ const YS = LINE.map((p) => p[1]);
 const BOX = [Math.min(...XS) - 7, Math.min(...YS) - 7, Math.max(...XS) - Math.min(...XS) + 24, Math.max(...YS) - Math.min(...YS) + 13];
 const path = (from, to) => LINE.slice(Math.round(from * 10), Math.round(to * 10) + 1).map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join('');
 const ON_MAP = { Budapest: [1.8, 0.8, 'start'], Érd: [1.6, 1.6, 'start'], Martonvásár: [1.6, 1.8, 'start'], Gárdony: [0.6, 3.6, 'start'], Székesfehérvár: [0, -2.4, 'middle'], Polgárdi: [1.6, 1.8, 'start'], Balatonvilágos: [2, 1.4, 'start'] };
+
+/** The names over and under the two strips; each one tells its story when pressed. */
+function Marks({ box, fold, pick, onPick, label }) {
+  const row = (list, up) => list.map((m, i) => {
+    const strip = up ? box.y0 : box.y3;
+    const away = 7 + m.row * LABEL;
+    const seen = fold >= (up ? 0.7 : 0.86) + i * 0.02;
+    const colour = m.id === 'you' ? 'text-[#a6ecff]' : 'text-[#fff3de]';
+    return (
+      <li key={m.id} className={`transition-opacity duration-300 motion-reduce:transition-none ${seen ? '' : 'opacity-0'}`}>
+        <span aria-hidden="true" className={`absolute w-0.5 -translate-x-1/2 bg-current ${colour}`} style={{ left: m.x, top: up ? strip - away : strip, height: away }} />
+        <button type="button" data-mark={m.id} aria-pressed={pick === m.id} onClick={() => onPick(pick === m.id ? '' : m.id)}
+          className={`pointer-events-auto absolute z-1 flex cursor-pointer flex-col items-center justify-center rounded-lg bg-[#120d14e0] text-[13px] leading-[1.25] sm:text-[14px] ${colour} hover:bg-[#3a2418] aria-pressed:bg-[#ffb45e] aria-pressed:text-[#241000] ${FOCUS} focus-visible:outline-white`}
+          style={{ left: m.left, width: m.wide, height: LABEL - 3, top: up ? strip - away - LABEL + 3 : strip + away }}>
+          <span className="whitespace-nowrap font-semibold">{m.text}</span>
+          <span className="whitespace-nowrap tabular-nums opacity-85">{m.size}</span>
+        </button>
+      </li>
+    );
+  });
+  return <ul aria-label={label} className="pointer-events-none absolute inset-0 m-0 list-none p-0">{row(box.up, true)}{row(box.down, false)}</ul>;
+}
 
 export default function SixtyKilometres() {
   const intl = useIntl();
@@ -68,12 +91,14 @@ export default function SixtyKilometres() {
   const headRef = useRef(null);
   const sound = useRef(null);
   const [sim] = useState(createSim);
-  const read = () => ({ at: sim.at, km: sim.km, ahead: sim.ahead, moving: sim.moving, pace: sim.pace, ended: sim.ended() });
+  const read = () => ({ at: sim.at, km: sim.km, ahead: sim.ahead, moving: sim.moving, pace: sim.pace, ended: sim.ended(), fold: foldOf(sim.at) });
   const [now, setNow] = useState(read);
   const [failed, setFailed] = useState(false);
   const [loud, setLoud] = useState(false);
   const [birth, setBirth] = useState('');
   const [length, setLength] = useState(KM);
+  const [scene, setScene] = useState([0, 0]);
+  const [pick, setPick] = useState('');
   const sync = () => {
     sim.dirty = true;
     setNow(read());
@@ -93,6 +118,7 @@ export default function SixtyKilometres() {
   };
 
   const play = () => {
+    setPick('');
     if (sim.moving) sim.moving = false;
     else {
       if (sim.ended()) sim.go(sim.ahead ? 1.0001 : 0);
@@ -101,13 +127,16 @@ export default function SixtyKilometres() {
     sync();
   };
   const jump = (at, ahead) => {
+    setPick('');
     sim.ahead = ahead;
     sim.moving = false;
     sim.go(at);
     sync();
   };
   const visit = (s) => {
-    jump(atOf(s.km) + (s.km > KM ? 0.0005 : 0), s.km > KM);
+    const inside = s.km <= KM && KM - s.km < CUT;
+    jump(inside ? 1 : atOf(s.km) + (s.km > KM ? 0.0005 : 0), s.km > KM);
+    if (inside) setPick(s.id);
     headRef.current.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
   };
   const beyond = () => {
@@ -119,6 +148,7 @@ export default function SixtyKilometres() {
     sync();
   };
   const setPace = (pace) => {
+    setPick('');
     sim.pace = pace;
     if (sim.ended()) sim.go(sim.ahead ? 1.0001 : 0);
     sim.moving = true;
@@ -138,11 +168,11 @@ export default function SixtyKilometres() {
   const wrong = birth.length >= 4 && !known;
   const life = known ? back(Math.max(1, THIS_YEAR - born)) : 0;
   useEffect(() => {
-    sim.mine = life * 1e6;
+    sim.mine = life;
     sim.dirty = true;
   }, [sim, life]);
-  const labels = { names: { ...Object.fromEntries(['sapiens', 'hand', 'farming', 'writing', 'one', 'steam', 'lifetime'].map((id) => [id, t(`skMark_${id}`)])), you: t('skMark_you') },
-    sizes: { ...Object.fromEntries(PAST.map((s) => [s.id, size(KM - s.km)])), you: size(life) } };
+  const named = (m) => ({ ...m, text: t(`skMark_${m.id}`), size: size(m.km) });
+  const box = scene[0] ? boardOf(...scene, LONG.map(named), [...SHORT, ...(known ? [{ id: 'you', km: life, at: 1 - life / LENS }] : [])].map(named)) : null;
 
   useEffect(() => {
     const canvas = sceneRef.current;
@@ -156,7 +186,10 @@ export default function SixtyKilometres() {
     }
     sim.gl = gl;
     sim.dirty = true;
-    const watch = new ResizeObserver(() => { sim.dirty = true; });
+    const watch = new ResizeObserver(() => {
+      sim.dirty = true;
+      setScene([canvas.clientWidth, canvas.clientHeight]);
+    });
     watch.observe(canvas);
     const lost = (e) => {
       e.preventDefault();
@@ -171,7 +204,11 @@ export default function SixtyKilometres() {
       gl.dispose();
     };
   }, [sim]);
-  useEffect(() => { sim.dirty = true; }, [sim, dark, lang]);
+  useEffect(() => {
+    sim.box = box;
+    sim.pick = pick;
+  });
+  useEffect(() => { sim.dirty = true; }, [sim, dark, lang, scene, pick]);
 
   useLoop([sceneRef], (ms) => {
     if (!sim.gl) return;
@@ -180,8 +217,11 @@ export default function SixtyKilometres() {
     const real = sim.pace !== 'film';
     if (sim.moving) {
       sim.time += dt;
-      if (real) sim.go(atOf(sim.km + (PACES.find(([id]) => id === sim.pace)[1] / 3600) * dt));
-      else sim.go(sim.at + dt / (sim.ahead ? AHEAD : STORY));
+      const left = KM - sim.km;
+      if (real && (sim.ahead || left > REST * 1.01)) { // it brakes before the last piece
+        const step = (PACES.find(([id]) => id === sim.pace)[1] / 3600) * dt;
+        sim.go(atOf(sim.km + (sim.ahead ? step : Math.min(step, (left - REST) * Math.min(1, 1.6 * dt) + 1e-7))));
+      } else sim.go(sim.at + dt / (sim.ahead ? AHEAD : STORY));
       if (sim.ended()) sim.moving = false;
     }
     const base = real ? REAL : FILM;
@@ -192,24 +232,34 @@ export default function SixtyKilometres() {
     if (!sim.moving && !sim.dirty) return;
     sim.dirty = false;
     const { km } = sim;
-    const left = KM - km;
     const scale = scaleAt(km, sim.base);
     sim.odo += Math.max(-3, Math.min(3, (km - before) * scale));
     if (sim.odo > LOOP) sim.odo -= LOOP;
     if (sim.odo < 0) sim.odo += LOOP;
     const canvas = sceneRef.current;
-    const view = viewOf(canvas, left);
+    const view = viewOf(canvas);
     const mood = moodAt(km);
     const bend = bendAt(km, scale);
     const reach = 1.2 / scale;
     const turn = heading(km, km + 6 * reach) - heading(km - 6 * reach, km);
     const calmly = heading(km - 6, km + 6);
-    const more = { stop: (END + 0.6 - km) * scale, bend, odo: sim.odo, time: sim.time, life: back(80) * 1e6, mine: sim.mine, roll: Math.max(-0.05, Math.min(0.05, turn * 0.045)), shift: Math.max(-0.6, Math.min(0.6, (heading(km - 0.3, km + 0.3) - calmly) * 0.4)) };
+    const more = { stop: (END + 0.6 - km) * scale, bend, odo: sim.odo, time: sim.time, roll: Math.max(-0.05, Math.min(0.05, turn * 0.045)), shift: Math.max(-0.6, Math.min(0.6, (heading(km - 0.3, km + 0.3) - calmly) * 0.4)) };
+    // the last 40 cm: first they glow, then they are lifted out, then their last centimetre is enlarged
+    const fold = foldOf(sim.at);
+    const box = sim.box;
+    more.mark = box ? ramp(fold, 0, 0.12) : 0;
+    more.fly = box ? ramp(fold, 0.14, 0.62) : 0;
+    more.lens = box ? ramp(fold, 0.62, 0.82) : 0;
+    if (more.mark > 0) {
+      const long = box.x1 - box.x0;
+      Object.assign(more, { box, from: box.x1 - (LENS / CUT) * long, gap: [VIEW * (1 - 1 / AHEAD_OF_CUT), VIEW], life: (back(80) / LENS) * long, mine: (sim.mine / LENS) * long,
+        flat: inverse(poseOf(more.fly, view, box, VIEW, sideAt(bend, VIEW) / VIEW)) });
+    } else Object.assign(more, { life: 0, mine: 0 });
     sim.gl.show(view, mood, more);
     const { g } = fit(topRef.current);
-    drawThings(g, view, mood, { ...more, km, scale, ahead: sim.ahead });
-    drawMarks(g, view, mood, { ...labels, mine: sim.mine });
-    sound.current?.mood(mood, sim.moving);
+    drawThings(g, view, mood, { ...more, km, scale, ahead: sim.ahead, real, say: size });
+    if (more.lens > 0) drawBoard(g, box, { long: ramp(fold, 0.62, 0.72), short: ramp(fold, 0.8, 0.9), pick: sim.pick });
+    sound.current?.mood({ ...mood, fly: more.fly }, sim.moving);
     sim.beat += ms;
     if (sim.beat > 110 || !sim.moving) {
       sim.beat = 0;
@@ -225,12 +275,14 @@ export default function SixtyKilometres() {
   const time = (hours) => (hours >= 1 ? t('skHours', { h: Math.floor(hours + 1e-9), m: Math.round((hours % 1) * 60) }) : t('skMinutes', { m: Math.round(hours * 60) }));
   const speed = PACES.find(([id]) => id === now.pace)?.[1];
   const people = KM - PAST.find((s) => s.id === 'sapiens').km;
+  const folded = now.fold > 0;
+  const story = pick || (folded ? (now.fold < 0.6 ? 'switch' : 'board') : station.id);
   const place = town ? t('skAfter', { town: town.name }) : t('skStone');
 
   return (
     <Page theme={THEME}>
       <header ref={headRef} className="flex scroll-mt-16 flex-col lg:min-h-[max(680px,calc(100svh-4rem))]">
-        <div className="relative isolate h-[min(150vw,74svh)] min-h-[470px] overflow-hidden bg-black lg:h-auto lg:flex-1">
+        <div className="relative isolate h-[min(165vw,80svh)] min-h-[570px] overflow-hidden bg-black lg:h-auto lg:flex-1">
           <canvas ref={sceneRef} role="img" aria-label={t('skCanvasLabel')} className="absolute inset-0 block h-full w-full" />
           <canvas ref={topRef} aria-hidden="true" className="pointer-events-none absolute inset-0 block h-full w-full" />
           <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-[58%] bg-[linear-gradient(#0008,#0005_60%,#0000)] transition-opacity duration-700 lg:h-[46%] ${bright ? 'opacity-0' : 'opacity-100'}`} />
@@ -238,19 +290,25 @@ export default function SixtyKilometres() {
             <div className={WRAP}>
               <Link to={projectPath(lang)} className={`pointer-events-auto mt-4 inline-block py-2 underline underline-offset-[3px] ${FOCUS} focus-visible:outline-current`}><FormattedMessage id="navProjects" /></Link>
               <h1 className="text-[clamp(20px,2vw,28px)] font-semibold leading-tight"><FormattedMessage id="skTitle" /></h1>
-              <p className="mt-3 text-[clamp(50px,7.4vw,104px)] font-semibold leading-[.95] tracking-tight tabular-nums">{now.ahead && '+'}{size(Math.abs(left))}</p>
-              <p className="mt-1 text-[17px] font-medium"><FormattedMessage id={now.ahead ? 'skPast' : 'skLeft'} values={{ years: years(Math.abs(yearsLeft(now.km))) }} /></p>
+              <p className="mt-3 text-[clamp(50px,7.4vw,104px)] font-semibold leading-[.95] tracking-tight tabular-nums">{now.ahead && '+'}{size(folded ? CUT : Math.abs(left))}</p>
+              <p className="mt-1 text-[17px] font-medium"><FormattedMessage id={folded ? 'skWhole' : now.ahead ? 'skPast' : 'skLeft'} values={{ years: years(folded ? yearsLeft(KM - CUT) : Math.abs(yearsLeft(now.km))) }} /></p>
               <div className="mt-4 max-w-[34ch] lg:absolute lg:right-[max(40px,calc(50%-580px))] lg:top-6 lg:mt-0 lg:w-[31ch]">
-                <h2 className="text-[clamp(21px,2.2vw,30px)] font-semibold leading-[1.12]"><FormattedMessage id={`skS_${station.id}`} /></h2>
-                <p className="mt-1.5 text-[17px] leading-snug"><FormattedMessage id={`skT_${station.id}`} /></p>
+                <h2 className="text-[clamp(21px,2.2vw,30px)] font-semibold leading-[1.12]"><FormattedMessage id={`skS_${story}`} /></h2>
+                <p className="mt-1.5 text-[17px] leading-snug"><FormattedMessage id={`skT_${story}`} /></p>
               </div>
             </div>
           </div>
+          {now.fold > 0.8 && box && !failed && (
+            <p className="pointer-events-none absolute flex items-center justify-between text-[12px] font-medium text-[#fff3de] [text-shadow:0_1px_3px_#000] sm:text-[14px]" style={{ left: box.x0, right: box.x0, top: box.y1, height: box.y2 - box.y1 }}>
+              <span><FormattedMessage id="skLens" /></span><span className="pr-2 font-semibold"><FormattedMessage id="skToday" /></span>
+            </p>
+          )}
+          {now.fold > 0.6 && box && !failed && <Marks box={box} fold={now.fold} pick={pick} onPick={setPick} label={t('skBoardLabel')} />}
           {failed && <p className="absolute inset-x-4 bottom-6 mx-auto w-fit max-w-[44ch] rounded-xl bg-(--panel) p-5"><FormattedMessage id="skNoGl" /></p>}
         </div>
 
         <section aria-label={t('skControls')} className={`${WRAP} w-full pb-6 pt-4`}>
-          <Slider id="sk-where" label="skWhere" out={`${t('skKm', { km: intl.formatNumber(Math.min(END, now.km), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}, ${place}`} aria-valuetext={`${size(Math.abs(left))}, ${t(`skS_${station.id}`)}`}
+          <Slider id="sk-where" label="skWhere" out={`${t('skKm', { km: intl.formatNumber(Math.min(END, now.km), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}, ${place}`} aria-valuetext={`${size(folded ? CUT : Math.abs(left))}, ${t(`skS_${story}`)}`}
             min={now.ahead ? 1000 : 0} max={now.ahead ? 2000 : 1000} value={Math.round(now.at * 1000)} onChange={(v) => jump(v / 1000, sim.ahead)} />
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <button type="button" onClick={play} className={`${MAIN} min-w-[132px]`}><FormattedMessage id={now.moving ? 'skStop' : now.ended ? 'skAgain' : 'skGo'} /></button>

@@ -85,6 +85,5 @@ export function moodAt(km) {
     ember: night,
     flash: ramp(left, 0.2895, 0.2868) * (1 - ramp(left, 0.2866, 0.277)),
     lamp: Math.max(1 - ramp(left, 17, 12), ramp(left, 0.02, 0.004) * (1 - ramp(far, 0.05, 0.4)), night) * ramp(km, 0.05, 0.6),
-    close: far > 0 ? 0 : ramp(-Math.log(Math.max(1e-9, left)), -Math.log(0.0032), -Math.log(0.0016)),
   };
 }

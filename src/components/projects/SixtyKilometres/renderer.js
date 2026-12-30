@@ -2,7 +2,7 @@
 // beside the road is drawn over it by things.js with the same perspective.
 import { DEPTH, POINTS } from './road.js';
 
-const NUMBERS = ['fog', 'road', 'space', 'stars', 'first', 'galaxy', 'lava', 'seaL', 'seaR', 'green', 'dry', 'ridge', 'wood', 'cloud', 'moon', 'sun', 'sunY', 'sunX', 'sunR', 'giant', 'ember', 'flash', 'lamp', 'close'];
+const NUMBERS = ['fog', 'road', 'space', 'stars', 'first', 'galaxy', 'lava', 'seaL', 'seaR', 'green', 'dry', 'ridge', 'wood', 'cloud', 'moon', 'sun', 'sunY', 'sunX', 'sunR', 'giant', 'ember', 'flash', 'lamp'];
 
 const VERT = `#version 300 es
 in vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }`;
@@ -14,7 +14,11 @@ uniform float hz, cx, rw, fall, time, odo, shift, roll, bend[${POINTS}];
 uniform vec3 top, low, ground;
 uniform float ${NUMBERS.join(', ')};
 uniform float stop; // where the road runs into the lake
-uniform float px, edge, life, mine; // the last metre: pixels per mm, where today is
+uniform mat3 flat_; // from the screen onto the piece that is lifted out
+uniform vec4 box; // where it ends up: left, right, top, bottom
+uniform vec3 wall; // the enlarged centimetre: top, bottom, and where it begins in the strip
+uniform vec2 gap; // the hole in the road
+uniform float mark, fly, lens, life, mine, unit;
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 vec2 hash2(vec2 p) { float n = hash(p); return vec2(n, hash(p + n + 7.1)); }
@@ -119,45 +123,73 @@ vec3 ridges(vec2 q, vec3 c) {
   return c;
 }
 
-vec3 nearRoad(vec2 p) {
-  // asphalt from above; the stones are found again at every scale
-  float octave = log2(px), f = fract(octave), n0 = floor(octave);
-  vec3 c = vec3(.105, .1, .115);
-  vec2 q = vec2(edge - p.x, p.y - size.y * .6);
-  vec3 sunDir = normalize(vec3(-.75, -.35, .5));
-  for (int i = 0; i < 4; i++) {
-    float e = float(i) + f, cell = 9. * exp2(e), w = pow(sin(3.14159 * e / 4.), 1.2);
-    vec2 g = q / cell, id = floor(g); float best = 9.; vec2 at = vec2(0), who = vec2(0);
+// asphalt from above, p in CSS pixels
+vec3 stones(vec2 p, float cell) {
+  vec3 c = vec3(.105, .1, .115), sunDir = normalize(vec3(.75, -.35, .5));
+  for (int i = 0; i < 3; i++) {
+    vec2 g = p / (cell * (.3 + .35 * float(i))), id = floor(g), at = vec2(0), who = vec2(0); float best = 9.;
     for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-      vec2 o = id + vec2(x, y), r = hash2(o + (n0 - float(i)) * 13.7);
+      vec2 o = id + vec2(x, y), r = hash2(o + 13.7 * float(i));
       vec2 dl = g - o - .15 - .7 * r; float a = r.x * 6.3; dl = mat2(cos(a), sin(a), -sin(a), cos(a)) * dl; dl.y *= 1.25;
       dl *= 1. + .16 * sin(atan(dl.y, dl.x) * 3. + r.y * 9.);
       float d = length(dl) / (.24 + .3 * r.y); if (d < best) { best = d; at = g - o - .15 - .7 * r; who = r; }
     }
-    float s = smoothstep(1.02, .86, best);
     vec3 n = normalize(vec3(-at.x, at.y, .35 + .5 * (1. - best)) + .25 * (noise(mat2(.8, .6, -.6, .8) * g * 9.) - .5));
-    float l = .28 + .95 * max(0., dot(n, sunDir));
-    vec3 stone = mix(vec3(.2, .19, .21), vec3(.5, .43, .38), who.x * who.y) * (.75 + .5 * noise(mat2(.6, .8, -.8, .6) * g * 5. + who * 30.));
-    c = mix(c, c * .55, smoothstep(1.35, .95, best) * w * .8);
-    c = mix(c, stone * l * 1.35, s * w * step(.22, who.y));
+    vec3 stone = mix(vec3(.17, .165, .19), vec3(.36, .32, .3), who.x * who.y) * (.75 + .5 * noise(g * 5. + who * 30.));
+    c = mix(c, c * .55, smoothstep(1.35, .95, best) * .7);
+    c = mix(c, stone * (.3 + .95 * max(0., dot(n, sunDir))) * 1.25, smoothstep(1.02, .86, best) * step(.3, who.y));
   }
-  float to = max(0., q.x) / size.x;
-  c *= .35 + 1.5 * exp(-to * 3.2);
-  c += vec3(1., .55, .22) * (.34 * exp(-to * 7.) + .1 * exp(-to * 2.));
-  // one life, and yours
-  float w = max(2.5, life * px), y = max(1.5, mine * px);
-  float strip = smoothstep(w + 1., w - 1., q.x) * step(0., q.x);
-  c = mix(c, mix(vec3(1., .66, .3), vec3(1., .93, .78), exp(-q.x / w * 1.4)) * (.8 + .25 * dot(c, vec3(1.))), strip * .88);
-  if (mine > 0.) c += vec3(.16, .5, .62) * (smoothstep(2.5, .5, abs(q.x - y)) + .0) * step(0., q.x);
-  c *= mix(.4, 1., smoothstep(.12, .5, p.y / size.y)); // a quiet ground for the words
-  c = mix(c, vec3(.025, .02, .04) + vec3(.5, .25, .1) * exp(q.x / size.x * 26.), step(q.x, 0.));
+  return c;
+}
+// the last 40 cm in the air or on the wall, and its last centimetre under it
+vec3 board(vec2 p, vec3 c) {
+  vec3 warm = vec3(1., .62, .28);
+  float len = box.y - box.x, tall = box.w - box.z;
+  vec3 h = flat_ * vec3(p, 1.);
+  vec2 u = h.xy / h.z, e = abs(vec2(u.x - .5, u.y * .5)) * 2. - 1.;
+  vec2 aa = (abs(flat_[0].xy - u * flat_[0].z) + abs(flat_[1].xy - u * flat_[1].z)) / abs(h.z) * vec2(2., 1.);
+  bool near = h.z > 0. && max(e.x, e.y) < 1.; // farther out its plane runs over the horizon
+  float in_ = near ? smoothstep(.5, -.5, e.x / aa.x) * smoothstep(.5, -.5, e.y / aa.y) : 0.;
+  if (near) {
+    float off = length(max(vec2(e.x * len * .5, e.y * tall * .5), 0.));
+    float rim = min(-e.x / aa.x, -e.y / aa.y);
+    vec2 m = vec2(u.x * len, (u.y * .5 + .5) * tall);
+    vec3 a = stones(m, tall * .17) * (.62 + 1.5 * exp((u.x - 1.) * 4.5));
+    a += warm * (.26 * exp((u.x - 1.) * 9.) + .05);
+    float line = smoothstep(.03, .02, abs(abs(u.y) - .93)) * (.6 + .4 * noise(m * .5));
+    a = mix(a, vec3(.93, .9, .82), line * .8);
+    c += warm * mark * (.5 * exp(-off * .11) + .12 * exp(-off * .03)) * (1. - in_) * smoothstep(1., .6, max(e.x, e.y));
+    c = mix(c, a, in_ * smoothstep(0., .3, fly));
+    c += warm * in_ * mark * (1. - smoothstep(0., .4, fly)) * .16;
+    c = mix(c, vec3(1., .86, .62), in_ * mark * smoothstep(3.2, 1.6, rim) * mix(1., .55, fly));
+  }
+  if (lens > 0.) {
+    float t = (p.y - box.w) / (wall.x - box.w);
+    if (t > 0. && t < lens) {
+      float left = mix(wall.z, box.x, t), w = smoothstep(-1., 1., p.x - left) * smoothstep(1., -1., p.x - box.y);
+      c = mix(c, warm * .5, w * (.5 - .3 * t));
+      c += warm * .55 * (smoothstep(1.6, .4, abs(p.x - left)) + smoothstep(1.6, .4, abs(p.x - box.y))) * (1. - .5 * t);
+    }
+    float on = smoothstep(.75, 1., lens), high = wall.y - wall.x;
+    vec2 d = max(vec2(box.x - p.x, wall.x - p.y), vec2(p.x - box.y, p.y - wall.y));
+    float edge = max(d.x, d.y);
+    c += warm * on * .3 * exp(-max(edge, 0.) * .1) * step(0., edge);
+    vec2 m = vec2(p.x - box.x, p.y - wall.x);
+    float x = m.x / len, q = len - m.x;
+    vec3 a = stones(m + 500., high * .8) * (.7 + .9 * exp((x - 1.) * 4.)) + warm * .06;
+    // one life, and yours
+    a = mix(a, mix(warm, vec3(1., .93, .76), exp(-q / life * 1.4)) * (.72 + .8 * a.g), smoothstep(life + 1., life - 1., q) * .9);
+    if (mine > 0.) a = mix(a, vec3(.45, .9, 1.), smoothstep(2.4, 1.2, abs(q - max(3., mine))));
+    a = mix(a, vec3(1., .86, .62), smoothstep(-2.6, -1.4, edge) * .7);
+    c = mix(c, a, on * smoothstep(.5, -.5, edge));
+  }
   return c;
 }
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
   vec3 c = vec3(0);
-  if (close < 1.) {
+  {
     vec2 o = p - vec2(cx, hz);
     o = vec2(o.x * cos(roll) + o.y * sin(roll), o.y * cos(roll) - o.x * sin(roll));
     vec2 q = o / size.y;
@@ -226,6 +258,11 @@ void main() {
       r += beam * (vec3(1., .9, .7) * (.1 + .3 * asphalt) + mark * .55);
       g += beam * .1 * vec3(1., .9, .7) * (1. - space);
       r = mix(r, hazeC, haze * .5 * (1. - space * .7));
+      if (fly > 0.) { // the hole it leaves
+        float inside = max(max(gap.x - z, z - gap.y) * .5, a1 - 1.);
+        r = mix(r, vec3(.02, .012, .02), smoothstep(.03, -.03, inside) * smoothstep(0., .2, fly));
+        r += vec3(1., .5, .18) * exp(-abs(inside) * 16.) * smoothstep(0., .2, fly) * .8;
+      }
       c = mix(c, mix(g, r, on), line);
     }
     if (fog > 0.) {
@@ -236,7 +273,12 @@ void main() {
     c = mix(c, vec3(1., .97, .9), flash * (.55 + .45 * exp(-length(q - vec2(.1, -.05)) * 2.)));
     c *= 1. - .3 * pow(length((p / size - .5) * vec2(1., .8)) * 1.35, 3.) * (1. - fog);
   }
-  if (close > 0.) c = mix(c, nearRoad(p), close);
+  if (mark > 0.) {
+    c = min(c, 1.);
+    float grey = dot(c, vec3(.3, .55, .15));
+    c = mix(c, mix(vec3(grey), c, .55) * vec3(.2, .19, .27), .35 * mark + .6 * fly);
+    c = board(p / unit, c);
+  }
   c += (hash(gl_FragCoord.xy + fract(time)) - .5) / 170.;
   result = vec4(c, 1.);
 }`;
@@ -276,9 +318,16 @@ export function createRoad(canvas) {
       gl.viewport(0, 0, W, H);
       gl.uniform2f(at('size'), W, H);
       for (const key of ['hz', 'cx', 'rw', 'fall']) gl.uniform1f(at(key), view[key] * d);
-      for (const key of ['time', 'odo', 'shift', 'roll', 'life', 'mine', 'stop']) gl.uniform1f(at(key), more[key]);
-      gl.uniform1f(at('px'), view.px * d);
-      gl.uniform1f(at('edge'), view.edge * d);
+      for (const key of ['time', 'odo', 'shift', 'roll', 'stop']) gl.uniform1f(at(key), more[key]);
+      gl.uniform1f(at('unit'), d);
+      for (const key of ['mark', 'fly', 'lens', 'life', 'mine']) gl.uniform1f(at(key), more[key]);
+      if (more.mark > 0) {
+        const { box, flat } = more;
+        gl.uniformMatrix3fv(at('flat_'), true, flat.flat());
+        gl.uniform4f(at('box'), box.x0, box.x1, box.y0, box.y1);
+        gl.uniform3f(at('wall'), box.y2, box.y3, more.from);
+        gl.uniform2f(at('gap'), ...more.gap);
+      }
       gl.uniform1fv(at('bend'), more.bend);
       for (const key of ['top', 'low', 'ground']) gl.uniform3fv(at(key), mood[key]);
       for (const key of NUMBERS) gl.uniform1f(at(key), mood[key]);

@@ -1,6 +1,6 @@
 // Everything that stands beside the road: kilometre stones, towns, trees,
-// animals, and the marks of the last metre. Plain 2D drawing over the scene.
-import { back, sideAt, END, KM, THIS_YEAR, TOWNS } from './road.js';
+// animals, and the pictures on the last 40 cm. Plain 2D drawing over the scene.
+import { sideAt, END, KM, TOWNS } from './road.js';
 import { FONT } from '../lab/canvas.js';
 
 const hash = (n) => {
@@ -132,10 +132,10 @@ function skyline(name, seed, row) {
 }
 const TOWN_ROWS = TOWNS.flatMap(({ name, km }, i) => [1, 0].map((row) => ({ km: km + 0.12 + row * 0.42, row, ...skyline(name, i * 31 + 5, row) })));
 
-export function drawThings(g, view, mood, { km, scale, bend, odo, roll, time, ahead, stop }) {
+export function drawThings(g, view, mood, { km, scale, bend, odo, roll, time, ahead, stop, fly, real, say }) {
   const { w, h, hz, cx, rw, fall } = view;
   g.clearRect(0, 0, w, h);
-  const show = 1 - mood.close;
+  const show = 1 - Math.min(1, fly * 1.6);
   if (show <= 0 || mood.road <= 0) return;
   g.save();
   g.translate(cx, hz);
@@ -241,30 +241,43 @@ export function drawThings(g, view, mood, { km, scale, bend, odo, roll, time, ah
       if (S > 9) for (const [x, y] of t.windows) g.fillRect(x * S, y * S * 0.86, s, s * 1.25);
     });
   }
-  for (const { name, km: place } of TOWNS) {
-    put(zOf(place), -1.62, (S) => {
-      if (S < 9) return;
-      const size = S * 0.17;
-      g.font = `600 ${size}px ${FONT}`;
-      const wide = g.measureText(name).width + size * 1.1;
-      const tall = size * 1.75;
-      const y = -S * 0.62;
-      g.fillStyle = '#8b8d92';
-      for (const x of [-0.32, 0.32]) g.fillRect(x * wide - S * 0.012, y, S * 0.024, -y);
-      g.fillStyle = '#fbfbf7';
-      g.beginPath();
-      g.roundRect(-wide / 2, y - tall / 2, wide, tall, size * 0.22);
-      g.fill();
-      g.strokeStyle = '#15161a';
-      g.lineWidth = Math.max(0.8, size * 0.09);
-      g.beginPath();
-      g.roundRect(-wide / 2 + size * 0.13, y - tall / 2 + size * 0.13, wide - size * 0.26, tall - size * 0.26, size * 0.14);
-      g.stroke();
-      g.fillStyle = '#15161a';
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillText(name, 0, y + size * 0.05);
-    });
+  // the signs: like real ones up close, but never too small to be read
+  const sign = (z, lines, S, [plate, ink]) => {
+    const size = Math.max(Math.min(S * 0.24, w > 900 ? 32 : 21), w > 900 ? 16 : 13);
+    g.globalAlpha *= Math.min(1, (34 - z) / 5);
+    g.font = `600 ${size}px ${FONT}`;
+    const wide = Math.max(...lines.map((l) => g.measureText(l).width)) + size * 1.1;
+    const tall = size * (0.55 + 1.2 * lines.length);
+    const y = -Math.max(S * 0.62, size * 1.5) - tall / 2;
+    g.fillStyle = '#8b8d92';
+    const post = Math.max(2, size * 0.1);
+    for (const x of [-0.32, 0.32]) g.fillRect(x * wide - post / 2, y, post, -y);
+    g.fillStyle = plate;
+    g.beginPath();
+    g.roundRect(-wide / 2, y - tall / 2, wide, tall, size * 0.22);
+    g.fill();
+    g.strokeStyle = ink;
+    g.lineWidth = Math.max(1, size * 0.08);
+    g.beginPath();
+    g.roundRect(-wide / 2 + size * 0.13, y - tall / 2 + size * 0.13, wide - size * 0.26, tall - size * 0.26, size * 0.14);
+    g.stroke();
+    g.fillStyle = ink;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    lines.forEach((l, i) => g.fillText(l, 0, y + size * (0.05 + 1.2 * (i - (lines.length - 1) / 2))));
+  };
+  const board = (place, lines, colours) => {
+    const z = zOf(place);
+    if (z < 34) put(z, -1.75, (S) => sign(z, lines, S, colours));
+  };
+  for (const { name, km: place } of TOWNS) board(place, [name], ['#fbfbf7', '#15161a']);
+  // at a real pace the towns are minutes apart: a road sign every 200 m tells how far the next one is
+  if (real && scale < 300) {
+    for (let n = Math.ceil(km / 0.2); (n * 0.2 - km) * scale < 34; n++) {
+      const place = n * 0.2;
+      const next = TOWNS.find((t) => t.km > place + 0.05);
+      if (next && !TOWNS.some((t) => Math.abs(t.km - place) < 0.07)) board(place, [next.name, say(next.km - place)], ['#1d4f9c', '#ffffff']);
+    }
   }
   // kilometre stones
   for (let n = Math.max(0, Math.ceil(km)); n <= END && (n - km) * scale < 46; n++) {
@@ -314,91 +327,116 @@ export function drawThings(g, view, mood, { km, scale, bend, odo, roll, time, ah
   g.restore();
 }
 
-// ---- the last metre, everything in its true size next to each other ----
-const FOOT = shape('M.02.36C.05.1.3.08.5.14C.72.2.95.08 1.05.22C1.13.36 1.1.62.95.72C.8.8.62.72.46.7C.28.68.02.66.02.36Z');
-const TOES = [[1.17, 0.2, 0.085], [1.2, 0.36, 0.062], [1.18, 0.49, 0.055], [1.13, 0.6, 0.05], [1.06, 0.69, 0.045]];
-const HAND = shape('M.05.62C0 .45.1.3.28.3C.36.3.42.32.5.3L.94.2C1.02.19 1.03.27.95.29L.56.4L1.04.36C1.12.36 1.12.45 1.04.45L.57.48L1.02.53C1.1.55 1.08.63 1 .62L.56.58L.9.69C.97.72.94.79.87.77L.5.67C.42.75.4.78.42.9C.42 1 .33 1 .31.92C.27.8.12.78.05.62Z');
-const MARKS = [['sapiens', 315000], ['hand', 67800], ['farming', 12000], ['writing', THIS_YEAR + 3400], ['one', THIS_YEAR], ['steam', THIS_YEAR - 1776], ['lifetime', 80]].map(([id, years]) => ({ id, mm: back(years) * 1e6 }));
-
-export function drawMarks(g, view, mood, { names, sizes, mine }) {
-  if (mood.close <= 0) return;
-  const { w, h, px, edge } = view;
-  const wide = w > 900;
-  const y = h * (wide ? 0.66 : 0.76);
-  const tall = h * (wide ? 0.11 : 0.07);
-  g.save();
-  g.globalAlpha = mood.close;
-  g.beginPath();
-  g.rect(0, 0, edge, h);
-  g.clip();
-  // real footprints and a real hand: 25 cm and 18 cm
-  for (const [from, up, flip] of [[1290, -70, 1], [640, 70, -1]]) {
-    const s = 210 * px;
-    if (s < 24 || edge - from * px > w) continue;
-    g.save();
-    g.translate(edge - from * px, y + up * px);
-    g.scale(s, s * flip);
-    g.fillStyle = 'rgba(20,12,10,.55)';
-    g.fill(FOOT);
-    for (const [a, b, r] of TOES) {
+// ---- the pictures painted on the two strips; all fit in a square of 1 around 0,0 ----
+const HAND = shape('M-.2.5L-.22.16C-.34.08-.46-.02-.5-.12C-.5-.2-.42-.2-.38-.14L-.24.02L-.27-.34C-.27-.43-.17-.43-.16-.34L-.11-.04L-.09-.44C-.08-.53.02-.53.03-.44L.02-.04L.1-.38C.12-.46.22-.45.21-.36L.15.02L.27-.2C.31-.28.4-.24.37-.15C.32 0 .26.14.22.24L.2.5Z');
+const BISON = shape('M-.5.02C-.5-.2-.32-.22-.12-.24C0-.42.2-.4.28-.28C.3-.34.36-.38.42-.36C.38-.32.38-.28.4-.22C.5-.12.5.02.44.08C.36.1.32.04.26.06L.24.34L.15.34L.13.1L-.24.1L-.27.34L-.36.34L-.36.08L-.42.34L-.5.34Z');
+const CROWN = shape('M-.42.3L-.5-.22L-.24.02L0-.36L.24.02L.5-.22L.42.3Z');
+const PICTURE = {
+  hand: (g) => g.fill(HAND),
+  picture: (g) => g.fill(BISON),
+  neander: (g) => {
+    g.translate(0, 0.5);
+    g.scale(0.58, 0.58);
+    g.fill(SHAPES.person[1]);
+  },
+  ice: (g) => {
+    for (let i = 0; i < 6; i++) {
+      g.rotate(Math.PI / 3);
       g.beginPath();
-      g.arc(a, b, r, 0, 7);
+      for (const [x, y] of [[0, 0], [0, -0.46]]) g[y ? 'lineTo' : 'moveTo'](x, y);
+      g.moveTo(-0.13, -0.42);
+      g.lineTo(0, -0.28);
+      g.lineTo(0.13, -0.42);
+      g.stroke();
+    }
+  },
+  farming: (g) => {
+    g.beginPath();
+    g.moveTo(0, 0.5);
+    g.lineTo(0, -0.2);
+    g.stroke();
+    for (let i = 0; i < 7; i++) {
+      g.beginPath();
+      if (i === 6) g.ellipse(0, -0.36, 0.07, 0.14, 0, 0, 7);
+      else g.ellipse((i % 2 ? 1 : -1) * 0.13, -0.2 + 0.17 * Math.floor(i / 2), 0.065, 0.13, (i % 2 ? 1 : -1) * 0.6, 0, 7);
       g.fill();
     }
-    g.restore();
-  }
-  const hand = 180 * px;
-  if (hand > 24 && hand < w * 3) {
-    g.save();
-    g.translate(edge - 290 * px, y - 100 * px);
-    g.scale(hand, hand);
-    const paint = g.createRadialGradient(0.5, 0.55, 0.2, 0.5, 0.55, 0.85);
-    paint.addColorStop(0, 'rgba(176,66,30,.8)');
-    paint.addColorStop(0.55, 'rgba(170,62,28,.55)');
-    paint.addColorStop(1, 'rgba(160,56,26,0)');
-    g.fillStyle = paint;
-    g.beginPath();
-    g.rect(-0.5, -0.5, 2, 2);
-    g.fill();
-    g.fillStyle = 'rgba(52,40,38,.86)';
-    g.fill(HAND);
-    g.restore();
-  }
-  g.textAlign = 'center';
-  let last = -1e9;
-  const all = mine > 0 ? [...MARKS, { id: 'you', mm: mine }].sort((a, b) => b.mm - a.mm) : MARKS;
-  for (const { id, mm } of all) {
-    const x = edge - mm * px;
-    if (x < 30 || mm * px < 22) continue;
-    g.font = `600 16px ${FONT}`;
-    const half = Math.max(g.measureText(names[id]).width, 60) / 2;
-    const far = Math.min(1, (x - 30) / 60) * Math.min(1, (mm * px - 22) / 40);
-    if (x - half < last + 10 || far <= 0) continue;
-    const X = Math.min(edge - half - 6, Math.max(half + 8, x));
-    last = X + half;
-    const colour = id === 'you' ? '#9fe8ff' : '#fff0d8';
-    g.globalAlpha = mood.close * far;
-    g.strokeStyle = colour;
-    g.lineWidth = 2;
-    g.shadowColor = 'rgba(10,5,5,.9)';
-    g.shadowBlur = 8;
-    g.beginPath();
-    g.moveTo(x, y - tall);
-    g.lineTo(x, y + tall);
-    g.stroke();
-    g.shadowBlur = 0;
-    const label = (text, at) => { // on a dark plate, the strip under it is bright
-      const wide = g.measureText(text).width + 18;
-      g.fillStyle = 'rgba(16,11,14,.78)';
+  },
+  writing: (g) => {
+    for (const [x, y, a] of [[-0.28, -0.4, 0], [0.28, -0.4, 0], [-0.42, 0.3, -1.57]]) { // wedges in clay
+      g.save();
+      g.translate(x, y);
+      g.rotate(a);
       g.beginPath();
-      g.roundRect(X - wide / 2, at - 19, wide, 27, 7);
+      g.moveTo(-0.2, 0);
+      g.lineTo(0.2, 0);
+      g.lineTo(0.05, 0.2);
+      g.lineTo(0, a ? 0.86 : 0.56);
+      g.lineTo(-0.05, 0.2);
       g.fill();
-      g.fillStyle = colour;
-      g.fillText(text, X, at);
-    };
-    label(names[id], y - tall - 12);
-    g.font = `500 15px ${FONT}`;
-    label(sizes[id], y + tall + 24);
-  }
-  g.restore();
+      g.restore();
+    }
+  },
+  one: (g) => g.fillText('1', 0, 0.04),
+  crown: (g) => g.fill(CROWN),
+  print: (g) => g.fillText('A', 0, 0.04),
+  steam: (g) => {
+    g.beginPath();
+    for (let i = 0; i < 8; i++) for (const [a, r] of [[-0.24, 0.35], [-0.15, 0.5], [0.15, 0.5], [0.24, 0.35]]) g.lineTo(Math.cos((i * Math.PI) / 4 + a) * r, Math.sin((i * Math.PI) / 4 + a) * r);
+    g.closePath();
+    g.moveTo(0.15, 0);
+    g.arc(0, 0, 0.15, 0, 7, true);
+    g.fill('evenodd');
+  },
+};
+
+/** What is painted on the strips: a ruler and a picture for every mark. */
+export function drawBoard(g, box, { long, short, pick }) {
+  const { x0, x1, y0, y1, y2, y3, narrow } = box;
+  const paint = (list, top, bottom, amount, count, unit) => {
+    if (amount <= 0) return;
+    const tall = bottom - top;
+    const base = bottom - tall * 0.08;
+    g.save();
+    g.globalAlpha = amount;
+    g.fillStyle = 'rgba(255,247,228,.92)';
+    g.textAlign = 'left';
+    g.textBaseline = 'alphabetic';
+    g.font = `600 ${narrow ? 10 : 12}px ${FONT}`;
+    let free = x0;
+    for (let i = count - 1; i > 0; i--) {
+      const x = x1 - (i / count) * (x1 - x0);
+      const big = i % (count / 4) === 0;
+      if (x < free) continue; // the number stands here
+      const h = tall * (big ? 0.17 : i % 5 ? 0.06 : 0.1);
+      g.fillRect(x - (big ? 1 : 0.5), base - h, big ? 2 : 1, h);
+      if (unit && big) {
+        g.fillText(`${i} ${unit}`, x + 5, base);
+        free = x + 8 + g.measureText(`${i} ${unit}`).width;
+      }
+    }
+    const size = tall * 0.48;
+    g.textAlign = 'center';
+    list.forEach((m, i) => {
+      if (!PICTURE[m.id]) return;
+      const room = Math.min(...[list[i - 1], list[i + 1]].filter(Boolean).map((o) => Math.abs(o.x - m.x)), 2 * (x1 - m.x));
+      const s = Math.min(size, room * 0.82);
+      g.save();
+      g.translate(m.x, top + tall * 0.38);
+      g.scale(s, s);
+      g.lineWidth = 0.07;
+      g.lineCap = 'round';
+      g.font = `800 1.15px Georgia, serif`;
+      g.textBaseline = 'middle';
+      g.shadowColor = 'rgba(0,0,0,.75)';
+      g.shadowBlur = 7;
+      g.fillStyle = m.id === pick ? '#ffb45e' : ['hand', 'picture'].includes(m.id) ? '#e8793f' : 'rgba(255,247,228,.95)';
+      g.strokeStyle = g.fillStyle;
+      PICTURE[m.id](g);
+      g.restore();
+    });
+    g.restore();
+  };
+  paint(box.up, y0, y1, long, 40, 'cm');
+  paint(box.down, y2, y3, short, 20, '');
 }

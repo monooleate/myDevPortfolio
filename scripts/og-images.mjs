@@ -62,7 +62,7 @@ const LAB = {
   metronomes: { css: 'left:560px;top:30px;width:680px;height:570px', wait: 1500 },
   'turing-patterns': { css: 'left:0;top:0;width:1200px;height:630px', wait: 7000, shade: true },
   'humanity-hourglass': { css: 'left:560px;top:0;width:640px;height:630px', wait: 2500 },
-  'sixty-kilometres': { ready: `const i = document.querySelector('#sk-where'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 268); i.dispatchEvent(new Event('input', { bubbles: true }));`, pick: `((p) => { for (const e of p.children) if (e.tagName !== 'CANVAS') e.style.display = 'none'; return p; })(document.querySelector('article canvas').parentElement)`, css: 'left:0;top:0;width:1200px;height:630px', wait: 1200, shade: true },
+  'sixty-kilometres': { ready: `const i = document.querySelector('#sk-where'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 317); i.dispatchEvent(new Event('input', { bubbles: true }));`, pick: `((p) => { for (const e of p.children) if (e.tagName !== 'CANVAS') e.style.display = 'none'; return p; })(document.querySelector('article canvas').parentElement)`, css: 'left:0;top:0;width:1200px;height:630px', wait: 1200, shade: true },
   'ant-colony': { css: 'left:540px;top:125px;width:680px;height:381px', wait: 9000 },
 };
 

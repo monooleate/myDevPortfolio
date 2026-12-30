@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AGE, END, FUTURE, KM, LINE, PAST, POINTS, SMALLEST, TOWNS, atOf, back, bendAt, inUnit, kmAt, sideAt, stationAt, depthOf } from './road.js';
+import { AGE, END, FUTURE, KM, LINE, PAST, POINTS, REST, TOWNS, VIEW, atOf, back, bendAt, foldOf, inUnit, kmAt, sideAt, stationAt, depthOf } from './road.js';
+import { CUT, LENS, LONG, SHORT, boardOf, inverse, poseOf, project } from './board.js';
 
 const near = (a, b, e) => assert.ok(Math.abs(a - b) <= e, `${a} is not ${b}`);
 
@@ -19,16 +20,16 @@ test('the journey only goes forward and can be turned round', () => {
     assert.ok(km >= last, `back at ${at}`);
     last = km;
   }
-  near(kmAt(1), KM, SMALLEST * 1.01);
+  near(KM - kmAt(1), REST, 1e-9);
   near(kmAt(2), END, 1e-9);
-  for (const at of [0.03, 0.2, 0.49, 0.6, 0.9, 1.1, 1.5, 1.95]) near(atOf(kmAt(at)), at, 1e-6);
+  for (const at of [0.03, 0.2, 0.49, 0.6, 0.89, 0.91, 1.1, 1.5, 1.95]) near(atOf(kmAt(at)), at, 1e-6);
 });
 
 test('stations and towns are in order', () => {
   for (const list of [PAST, FUTURE, TOWNS]) list.forEach((s, i) => assert.ok(!i || s.km > list[i - 1].km, s.id ?? s.name));
   assert.equal(stationAt(0, false).id, 'start');
   assert.equal(stationAt(42, false).id, 'water');
-  assert.equal(stationAt(kmAt(1), false).id, 'lifetime');
+  assert.equal(stationAt(kmAt(1), false).id, 'sapiens');
   assert.equal(stationAt(END, true).id, 'balaton');
   assert.ok(PAST[0].years === AGE && FUTURE.at(-1).km < END);
 });
@@ -52,4 +53,51 @@ test('bends start at the car and stay finite', () => {
 
 test('units', () => {
   assert.deepEqual([19.76, 0.287, 0.0013, 0.00028, 0.0000226, 0.00000035, 3e-8].map((k) => inUnit(k).unit), ['km', 'm', 'm', 'cm', 'cm', 'mm', 'µm']);
+});
+
+test('the last piece: the car stands still, then the piece opens', () => {
+  assert.equal(foldOf(0.9), 0);
+  assert.equal(foldOf(1), 1);
+  assert.equal(foldOf(1.2), 0);
+  assert.equal(kmAt(0.95), kmAt(1));
+  for (const [list, whole] of [[LONG, CUT], [SHORT, LENS]]) list.forEach((m, i) => assert.ok(m.at > 0 && m.at < 1 && (!i || m.at > list[i - 1].at) && m.km < whole, m.id));
+});
+
+test('labels stay in the scene, off each other and over their place', () => {
+  for (const [w, h] of [[320, 570], [360, 570], [390, 620], [768, 700], [1024, 520], [1366, 530], [1440, 690], [2560, 1200]]) {
+    const named = (m) => ({ ...m, text: m.id === 'neander' ? 'utolsó neandervölgyi' : m.id === 'one' ? 'időszámítás kezdete' : 'földművelés', size: '0,35 mm' });
+    const box = boardOf(w, h, LONG.map(named), [...SHORT, { id: 'you', km: back(41), at: 1 - back(41) / LENS }].map(named));
+    assert.ok(box.y3 > box.y2 && box.y2 > box.y1 && box.y1 > box.y0);
+    for (const list of [box.up, box.down]) list.forEach((a, i) => {
+      assert.ok(a.left >= 0 && a.left + a.wide <= w, `${a.id} out at ${w}`);
+      assert.ok(a.x >= a.left && a.x <= a.left + a.wide, `${a.id} away from its place at ${w}`);
+      for (const b of list.slice(i + 1)) assert.ok(a.row !== b.row || a.left + a.wide < b.left || b.left + b.wide < a.left, `${a.id} on ${b.id} at ${w}`);
+    });
+  }
+});
+
+test('the piece leaves from the road and arrives in its frame', () => {
+  const view = { cx: 800, hz: 380, rw: 430, fall: 340 };
+  const box = boardOf(1440, 690, [], []);
+  const start = poseOf(0, view, box, VIEW);
+  const [x, y, z] = project(start, 1, 1); // the right edge of the road at today
+  near(z, VIEW, 1e-9);
+  near(x, 800 + 430 / VIEW, 1e-6);
+  near(y, 380 + 340 / VIEW, 1e-6);
+  const end = poseOf(1, view, box, VIEW);
+  for (const [u, v, X, Y] of [[0, -1, box.x0, box.y0], [1, 1, box.x1, box.y1]]) {
+    const p = project(end, u, v);
+    near(p[0], X, 1e-6);
+    near(p[1], Y, 1e-6);
+  }
+  for (let t = 0; t <= 1; t += 0.05) {
+    const m = poseOf(t, view, box, VIEW);
+    for (const u of [0, 1]) for (const v of [-1, 1]) {
+      const p = project(m, u, v);
+      assert.ok(p[2] > 0.5, `behind the car at ${t}`);
+      const back2 = project(inverse(m), p[0], p[1]);
+      near(back2[0], u, 1e-6);
+      near(back2[1], v, 1e-6);
+    }
+  }
 });

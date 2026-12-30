@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { projectPath } from '../../../config/paths';
-import { AGE, END, FUTURE, KM, LINE, PAST, REST, THIS_YEAR, TOWNS, VIEW, atOf, back, bendAt, foldOf, heading, inUnit, kmAt, pointAt, scaleAt, sideAt, stationAt, yearsLeft } from './road';
+import { AGE, END, FUTURE, KM, LINE, PAST, REST, THIS_YEAR, TOWNS, VIEW, atOf, back, bendAt, drive, foldOf, heading, inUnit, kmAt, pointAt, scaleAt, sideAt, stationAt, wayTo, yearsLeft } from './road';
 import { AHEAD_OF_CUT, CUT, LABEL, LENS, LONG, SHORT, boardOf, inverse, poseOf } from './board';
 import { SOURCES, STOPS, around, placeOf } from './stops';
 import { moodAt, ramp } from './mood';
@@ -248,9 +248,8 @@ export default function SixtyKilometres() {
     if (sim.moving) {
       sim.time += dt;
       const left = KM - sim.km;
-      if (real && (sim.ahead || left > REST * 1.01)) { // it brakes before the last piece
-        const step = (PACES.find(([id]) => id === sim.pace)[1] / 3600) * dt;
-        sim.go(atOf(sim.km + (sim.ahead ? step : Math.min(step, (left - REST) * Math.min(1, 1.6 * dt) + 1e-7))));
+      if (real && (sim.ahead || left > REST * (1 + 1e-6))) { // it brakes before the last piece
+        sim.go(atOf(drive(sim.km, PACES.find(([id]) => id === sim.pace)[1], dt, sim.base)));
       } else sim.go(sim.at + dt / (sim.ahead ? AHEAD : STORY));
       if (sim.ended()) sim.moving = false;
     }
@@ -269,17 +268,17 @@ export default function SixtyKilometres() {
     sim.dirty = false;
     const { km } = sim;
     const scale = scaleAt(km, sim.base);
-    sim.odo += Math.max(-3, Math.min(3, (km - before) * scale));
+    sim.odo += Math.max(-3, Math.min(3, wayTo(before, km, sim.base)));
     if (sim.odo > LOOP) sim.odo -= LOOP;
     if (sim.odo < 0) sim.odo += LOOP;
     const canvas = sceneRef.current;
     const view = viewOf(canvas);
     const mood = moodAt(km);
-    const bend = bendAt(km, scale);
+    const bend = bendAt(km, sim.base);
     const reach = 1.2 / scale;
     const turn = heading(km, km + 6 * reach) - heading(km - 6 * reach, km);
     const calmly = heading(km - 6, km + 6);
-    const more = { stop: (END + 0.6 - km) * scale, bend, odo: sim.odo, time: sim.time, roll: Math.max(-0.05, Math.min(0.05, turn * 0.045)), shift: Math.max(-0.6, Math.min(0.6, (heading(km - 0.3, km + 0.3) - calmly) * 0.4)) };
+    const more = { stop: wayTo(km, END + 0.6, sim.base), bend, odo: sim.odo, time: sim.time, roll: Math.max(-0.05, Math.min(0.05, turn * 0.045)), shift: Math.max(-0.6, Math.min(0.6, (heading(km - 0.3, km + 0.3) - calmly) * 0.4)) };
     // the last 40 cm: first they glow, then they are lifted out, then their last centimetre is enlarged
     const fold = foldOf(sim.at);
     const box = sim.box;
@@ -293,7 +292,7 @@ export default function SixtyKilometres() {
     } else Object.assign(more, { life: 0, mine: 0 });
     sim.gl.show(view, mood, more);
     const { g } = fit(topRef.current);
-    drawThings(g, view, mood, { ...more, km, scale, ahead: sim.ahead, real, say: size });
+    drawThings(g, view, mood, { ...more, km, zOf: (place) => wayTo(km, place, sim.base), ahead: sim.ahead, real, say: size });
     if (more.lens > 0) drawBoard(g, box, { long: ramp(fold, 0.62, 0.72), short: ramp(fold, 0.8, 0.9), pick: sim.pick });
     sound.current?.mood({ ...mood, fly: more.fly }, sim.moving);
     sim.beat += ms;

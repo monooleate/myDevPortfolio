@@ -38,7 +38,7 @@ export const TOWNS = [['Budapest', 1.4], ['Diósd', 15.4], ['Érd', 19.3], ['Tá
 const A = 0.095; // until here the first 600 m, ever faster
 const B = 0.59; // until here at an even pace, after it ever slower
 const S = 0.92; // here the car has stopped, and the last piece is lifted out
-const Q = 0.12; // share of the slow part in which it brakes
+const Q = 0.5; // share of the slow part in which it brakes
 const M = 1 / (1 - Q / 2);
 const brake = (t) => (t < 1 - Q ? M * t : 1 - (M * (1 - t) ** 2) / (2 * Q));
 const unbrake = (g) => (g < M * (1 - Q) ? g / M : 1 - Math.sqrt((2 * Q * (1 - g)) / M));
@@ -76,6 +76,38 @@ export const VIEW = 17.5; // near today it is always this far ahead
 /** Road widths (half) per kilometre: near today we look ever closer. */
 export const scaleAt = (km, base) => Math.max(base, VIEW / Math.max(REST, Math.abs(KM - km)));
 
+// Everything beside the road stands on it: its place is the sum of the scale up to
+// there. With one scale for all, the stone of today would run ahead of the car.
+const spot = (km, base) => {
+  const s = km - KM;
+  const d = Math.abs(s);
+  const edge = VIEW / base;
+  const near = Math.min(d, REST) * (VIEW / REST);
+  const middle = d > REST ? VIEW * Math.log(Math.min(d, edge) / REST) : 0;
+  return Math.sign(s) * (near + middle + Math.max(0, d - edge) * base);
+};
+const unspot = (p, base) => {
+  const d = Math.abs(p);
+  const whole = VIEW * (1 + Math.log(VIEW / base / REST));
+  const s = d <= VIEW ? (d / VIEW) * REST : d <= whole ? REST * Math.exp(d / VIEW - 1) : VIEW / base + (d - whole) / base;
+  return KM + Math.sign(p) * s;
+};
+/** Way on the drawn road between two places, in half road widths. */
+export const wayTo = (from, to, base) => spot(to, base) - spot(from, base);
+/** The place that far ahead on the drawn road. */
+export const ahead = (km, way, base) => unspot(spot(km, base) + way, base);
+
+const CRUISE = 6; // half road widths per second: no faster than this when we look closely
+const BRAKE = 1;
+/** Where the car is after dt seconds at a real pace; it stops softly before the last piece. */
+export function drive(km, kmh, dt, base) {
+  const step = (kmh / 3600) * dt;
+  if (km >= KM) return km + step;
+  const left = wayTo(km, KM - REST, base);
+  const way = Math.min(step * scaleAt(km, base), CRUISE * dt, Math.sqrt(2 * BRAKE * Math.max(0, left)) * dt + 1e-4);
+  return way >= left ? KM - REST : ahead(km, way, base);
+}
+
 // ---- the bends ----
 const STEP = 0.1;
 const sums = [0]; // sum of the headings, in radians
@@ -103,17 +135,20 @@ export const depthOf = (i) => DEPTH * (i / (POINTS - 1)) ** 2;
 const STEEP = 1.05; // a road turning back would hide itself
 
 /** How far the road is to the side at each depth, seen from the car. */
-export function bendAt(km, scale, out = new Float32Array(POINTS)) {
-  const wide = Math.max(0.06, 1.7 / scale);
-  const ahead = heading(km - wide, km + 2 * wide);
+export function bendAt(km, base, out = new Float32Array(POINTS)) {
+  const wide = Math.max(0.06, 1.7 / scaleAt(km, base));
+  const straight = heading(km - wide, km + 2 * wide);
+  let here = km;
   let x = 0;
   out[0] = 0;
   for (let i = 1; i < POINTS; i++) {
     const near = depthOf(i - 1);
     const far = depthOf(i);
-    const mid = km + (near + far) / 2 / scale;
-    const half = Math.max(wide, (far - near) / 2 / scale);
-    x += Math.tan(Math.max(-STEEP, Math.min(STEEP, heading(mid - half, mid + half) - ahead))) * (far - near);
+    const there = ahead(km, far, base);
+    const mid = (here + there) / 2;
+    const half = Math.max(wide, (there - here) / 2);
+    here = there;
+    x += Math.tan(Math.max(-STEEP, Math.min(STEEP, heading(mid - half, mid + half) - straight))) * (far - near);
     out[i] = x;
   }
   return out;

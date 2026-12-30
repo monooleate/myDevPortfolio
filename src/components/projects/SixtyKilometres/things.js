@@ -132,7 +132,7 @@ function skyline(name, seed, row) {
 }
 const TOWN_ROWS = TOWNS.flatMap(({ name, km }, i) => [1, 0].map((row) => ({ km: km + 0.12 + row * 0.42, row, ...skyline(name, i * 31 + 5, row) })));
 
-export function drawThings(g, view, mood, { km, scale, bend, odo, roll, time, ahead, stop, fly, real, say }) {
+export function drawThings(g, view, mood, { km, zOf, bend, odo, roll, time, ahead, stop, fly, real, say }) {
   const { w, h, hz, cx, rw, fall } = view;
   g.clearRect(0, 0, w, h);
   const show = 1 - Math.min(1, fly * 1.6);
@@ -142,7 +142,6 @@ export function drawThings(g, view, mood, { km, scale, bend, odo, roll, time, ah
   g.rotate(roll);
   const items = [];
   const put = (z, x, draw) => { if (z > NEAR && z < FAR) items.push({ z, x, draw }); };
-  const zOf = (place) => (place - km) * scale;
   const fogged = (c, z) => mix(c, mood.low, 1 - Math.exp(-z * 0.026));
   const light = mix(mood.low, [1, 1, 1], 0.35);
 
@@ -179,7 +178,7 @@ export function drawThings(g, view, mood, { km, scale, bend, odo, roll, time, ah
   }
   if (!ahead) {
     for (const a of ANIMALS) {
-      const z = (KM - a.left - km) * scale;
+      const z = zOf(KM - a.left);
       // nobody shows up before their time, nor stands in front of the words
       const [since, full] = { mammoth: [0.045, 0.03], person: [0.0135, 0.0115], fire: [0.0135, 0.0115] }[a.kind] ?? [1.05, 0.95];
       const seen = Math.min(1, (16 - z) / 4) * Math.min(1, Math.max(0, (since - mood.left) / (since - full))) * Math.min(1, Math.max(0, (z - 1.6) / 2.4));
@@ -272,15 +271,15 @@ export function drawThings(g, view, mood, { km, scale, bend, odo, roll, time, ah
   };
   for (const { name, km: place } of TOWNS) board(place, [name], ['#fbfbf7', '#15161a']);
   // at a real pace the towns are minutes apart: a road sign every 200 m tells how far the next one is
-  if (real && scale < 300) {
-    for (let n = Math.ceil(km / 0.2); (n * 0.2 - km) * scale < 34; n++) {
+  if (real && Math.abs(KM - km) > 0.06) {
+    for (let n = Math.ceil(km / 0.2); zOf(n * 0.2) < 34; n++) {
       const place = n * 0.2;
       const next = TOWNS.find((t) => t.km > place + 0.05);
       if (next && !TOWNS.some((t) => Math.abs(t.km - place) < 0.07)) board(place, [next.name, say(next.km - place)], ['#1d4f9c', '#ffffff']);
     }
   }
   // kilometre stones
-  for (let n = Math.max(0, Math.ceil(km)); n <= END && (n - km) * scale < 46; n++) {
+  for (let n = Math.max(0, Math.ceil(km)); n <= END && zOf(n) < 46; n++) {
     put(zOf(n), 1.5, (S) => {
       const tall = S * (n === KM ? 0.72 : 0.5);
       const wide = tall * 0.6;

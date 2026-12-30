@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AGE, END, FUTURE, KM, LINE, PAST, POINTS, REST, TOWNS, VIEW, atOf, back, bendAt, foldOf, inUnit, kmAt, sideAt, stationAt, depthOf } from './road.js';
+import { AGE, END, FUTURE, KM, LINE, PAST, POINTS, REST, TOWNS, VIEW, atOf, back, bendAt, foldOf, inUnit, kmAt, sideAt, stationAt, depthOf, wayTo, ahead, drive, scaleAt } from './road.js';
 import { readFileSync } from 'node:fs';
 import { SOURCES, STOPS, around, placeOf } from './stops.js';
 import { CUT, LENS, LONG, SHORT, boardOf, inverse, poseOf, project } from './board.js';
@@ -131,4 +131,44 @@ test('every stop is told in both languages and names its source', () => {
     for (const { id } of STOPS) for (const key of [`skS_${id}`, `skT_${id}`, `skN_${id}`]) assert.ok(texts[key], `${lang} ${key}`);
   }
   for (const { id } of STOPS) assert.ok(SOURCES[id]?.every(([name, href]) => name && href.startsWith('https://')), id);
+});
+
+test('the stone of today stands on the road and only comes nearer', () => {
+  for (const base of [7, 250]) {
+    for (const km of [0.5, 40, 57.4, 59.2, 59.95, 59.9995, 60, 60.0003, 60.4, 90]) for (const way of [0.3, 5, 17.5, 60]) {
+      near(wayTo(km, ahead(km, way, base), base), way, 1e-6);
+      near(wayTo(km, km + 1e-9, base) / 1e-9, scaleAt(km, base), scaleAt(km, base) * 0.01);
+    }
+    near(wayTo(KM - REST, KM, base), VIEW, 1e-6);
+  }
+  let last = Infinity;
+  let pace = Infinity;
+  for (let at = 0.6; at <= 0.9201; at += 0.002) { // the film: ever nearer, and in the end ever slower
+    const way = wayTo(kmAt(at), KM, 7);
+    assert.ok(way <= last + 1e-9, `the stone goes back at ${at}`);
+    if (at > 0.77) assert.ok(last - way <= pace + 1e-9, `faster again at ${at}`);
+    pace = last - way;
+    last = way;
+  }
+  near(last, VIEW, 1e-6);
+});
+
+test('at a real pace the car stops softly before the last piece', () => {
+  for (const kmh of [5, 18, 80]) {
+    let km = 59.9;
+    let top = 0;
+    let before = 0;
+    let s = 0;
+    for (; km < KM - REST && s < 300; s += 1 / 60) {
+      const next = drive(km, kmh, 1 / 60, 250);
+      assert.ok(next > km);
+      before = wayTo(km, next, 250) * 60;
+      top = Math.max(top, before);
+      km = next;
+    }
+    near(km, KM - REST, 1e-12);
+    assert.ok(top <= 6.01 && before < 0.4, `${kmh}: ${top}, ${before}`);
+    assert.ok(s < 300);
+  }
+  near(drive(70, 80, 1, 250), 70 + 80 / 3600, 1e-12);
 });

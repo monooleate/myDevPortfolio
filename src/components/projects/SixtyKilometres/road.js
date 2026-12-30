@@ -15,7 +15,7 @@ export const yearsLeft = (km) => (KM - km) * PER_KM;
 
 /** The stations of the past, by age in years. */
 export const PAST = [
-  ['start', AGE], ['light', AGE - 380000], ['dark', AGE - 6e6], ['stars', AGE - 250e6], ['galaxies', AGE - 900e6], ['half', AGE / 2], ['rocks', 4.72e9],
+  ['start', AGE], ['light', AGE - 380000], ['dark', AGE - 6e6], ['stars', AGE - 250e6], ['galaxies', AGE - 900e6], ['half', AGE / 2],
   ['earth', 4.54e9], ['water', 4.404e9], ['life', 3.5e9], ['oxygen', 2.43e9], ['cambrian', 538.8e6], ['plants', 470e6],
   ['dinos', 233e6], ['impact', 66e6], ['mammals', 60e6], ['homo', 2.78e6], ['sapiens', 315000], ['hand', 67800],
   ['farming', 12000], ['writing', THIS_YEAR + 3400], ['one', THIS_YEAR], ['steam', THIS_YEAR - 1776], ['lifetime', 80],

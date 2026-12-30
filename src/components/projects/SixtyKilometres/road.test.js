@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { AGE, END, FUTURE, KM, LINE, PAST, POINTS, REST, TOWNS, VIEW, atOf, back, bendAt, foldOf, inUnit, kmAt, sideAt, stationAt, depthOf } from './road.js';
+import { readFileSync } from 'node:fs';
+import { SOURCES, STOPS, around, placeOf } from './stops.js';
 import { CUT, LENS, LONG, SHORT, boardOf, inverse, poseOf, project } from './board.js';
 
 const near = (a, b, e) => assert.ok(Math.abs(a - b) <= e, `${a} is not ${b}`);
@@ -64,7 +66,7 @@ test('the last piece: the car stands still, then the piece opens', () => {
 });
 
 test('labels stay in the scene, off each other and over their place', () => {
-  for (const [w, h] of [[320, 570], [360, 570], [390, 620], [768, 700], [1024, 520], [1366, 530], [1440, 690], [2560, 1200]]) {
+  for (const [w, h] of [[320, 570], [360, 570], [390, 620], [768, 700], [1024, 480], [1366, 480], [1024, 520], [1366, 530], [1440, 690], [2560, 1200]]) {
     const named = (m) => ({ ...m, text: m.id === 'neander' ? 'utolsó neandervölgyi' : m.id === 'one' ? 'időszámítás kezdete' : 'földművelés', size: '0,35 mm' });
     const box = boardOf(w, h, LONG.map(named), [...SHORT, { id: 'you', km: back(41), at: 1 - back(41) / LENS }].map(named));
     assert.ok(box.y3 > box.y2 && box.y2 > box.y1 && box.y1 > box.y0);
@@ -100,4 +102,33 @@ test('the piece leaves from the road and arrives in its frame', () => {
       near(back2[1], v, 1e-6);
     }
   }
+});
+
+test('one can step through every stop, there and back', () => {
+  STOPS.forEach((s, i) => {
+    assert.ok(!i || s.km > STOPS[i - 1].km || (s.id === 'next' && s.km === KM), s.id);
+    const { prev, next } = around(s.id, 0, s.ahead);
+    assert.equal(prev, STOPS[i - 1]);
+    assert.equal(next, STOPS[i + 1]);
+    const at = placeOf(s);
+    assert.ok(s.ahead ? at > 1 && at <= 2 : at >= 0 && at <= 1, s.id);
+    if (s.board) assert.equal(foldOf(at), 1, s.id);
+    else {
+      assert.equal(foldOf(at), 0, s.id);
+      if (s.id !== 'rocks') assert.equal(stationAt(kmAt(at) + 1e-9, s.ahead).id, s.id);
+    }
+  });
+  assert.equal(new Set(STOPS.map((s) => s.id)).size, STOPS.length);
+  for (const s of [...PAST, ...FUTURE, ...LONG, ...SHORT]) assert.ok(STOPS.some((x) => x.id === s.id), s.id);
+  const whole = around('board', KM - CUT, false);
+  assert.deepEqual([whole.prev.id, whole.next.id], ['sapiens', 'hand']);
+  assert.equal(around('you', KM - back(41), false).next.id, 'next');
+});
+
+test('every stop is told in both languages and names its source', () => {
+  for (const lang of ['hu', 'en']) {
+    const texts = JSON.parse(readFileSync(new URL(`../../../lang/${lang}.json`, import.meta.url), 'utf8'));
+    for (const { id } of STOPS) for (const key of [`skS_${id}`, `skT_${id}`, `skN_${id}`]) assert.ok(texts[key], `${lang} ${key}`);
+  }
+  for (const { id } of STOPS) assert.ok(SOURCES[id]?.every(([name, href]) => name && href.startsWith('https://')), id);
 });

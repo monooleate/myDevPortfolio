@@ -28,6 +28,7 @@ const HU = {
   metronomes: 'metronomok',
   'humanity-hourglass': 'homokora',
   'sixty-kilometres': 'hatvan-kilometer',
+  'sky-through-time': 'egbolt-az-idoben',
   'turing-patterns': 'turing-mintak',
   'ant-colony': 'hangyaboly',
   'clay-pot-bbq': 'agyagcserep-bbq',

@@ -40,7 +40,7 @@ const ACCENT = {
   home: '#3b82f6', projects: '#3b82f6', pathfinder: '#a855f7', weather: '#0ea5e9', markdown: '#10b981',
   colors: '#f97316', calculator: '#6366f1', pomodoro: '#f43f5e', molecular: '#14b8a6',
   'group-testing': '#ef4444', 'black-hole': '#3b82f6', 'traffic-jam': '#ffc44d', 'game-of-life': '#7be495',
-  'factory-line': '#ff8a3d', 'cutting-stock': '#b79bff', 'meat-stall': '#ff8a50', 'metronomes': '#f472b6', 'turing-patterns': '#f5b84a', 'ant-colony': '#a3e635', 'humanity-hourglass': '#ffb454', 'sixty-kilometres': '#ff9d5c',
+  'factory-line': '#ff8a3d', 'cutting-stock': '#b79bff', 'meat-stall': '#ff8a50', 'metronomes': '#f472b6', 'turing-patterns': '#f5b84a', 'ant-colony': '#a3e635', 'humanity-hourglass': '#ffb454', 'sixty-kilometres': '#ff9d5c', 'sky-through-time': '#8fa8ff',
   'clay-pot-bbq': '#f97316',
 };
 
@@ -63,6 +63,7 @@ const LAB = {
   'turing-patterns': { css: 'left:0;top:0;width:1200px;height:630px', wait: 7000, shade: true },
   'humanity-hourglass': { css: 'left:560px;top:0;width:640px;height:630px', wait: 2500 },
   'sixty-kilometres': { ready: `const i = document.querySelector('#sk-where'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 317); i.dispatchEvent(new Event('input', { bubbles: true }));`, pick: `((p) => { for (const e of p.children) if (e.tagName !== 'CANVAS') e.style.display = 'none'; return p; })(document.querySelector('article canvas').parentElement)`, css: 'left:0;top:0;width:1200px;height:630px', wait: 1200, shade: true },
+  'sky-through-time': { ready: `[...document.querySelectorAll('article button')].find((b) => /^(In 100,000|100.000 év múlva)/.test(b.textContent)).click();`, pick: `((p) => { for (const e of p.children) if (e.tagName !== 'CANVAS') e.style.display = 'none'; return p; })(document.querySelector('article canvas').parentElement)`, css: 'left:560px;top:0;width:640px;height:630px', wait: 3500 },
   'ant-colony': { css: 'left:540px;top:125px;width:680px;height:381px', wait: 9000 },
 };
 

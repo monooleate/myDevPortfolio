@@ -25,6 +25,7 @@ const CuttingStock = lazy(() => import('./components/projects/CuttingStock/Cutti
 const MeatHeat = lazy(() => import('./components/projects/MeatHeat/MeatHeat'))
 const Hourglass = lazy(() => import('./components/projects/Hourglass/Hourglass'))
 const SixtyKilometres = lazy(() => import('./components/projects/SixtyKilometres/SixtyKilometres'))
+const SkyTime = lazy(() => import('./components/projects/SkyTime/SkyTime'))
 const Metronomes = lazy(() => import('./components/projects/Metronomes/Metronomes'))
 const TuringPatterns = lazy(() => import('./components/projects/TuringPatterns/TuringPatterns'))
 const AntColony = lazy(() => import('./components/projects/AntColony/AntColony'))
@@ -68,6 +69,7 @@ const pages = {
   'meat-stall': MeatHeat,
   'humanity-hourglass': Hourglass,
   'sixty-kilometres': SixtyKilometres,
+  'sky-through-time': SkyTime,
   metronomes: Metronomes,
   'turing-patterns': TuringPatterns,
   'ant-colony': AntColony,

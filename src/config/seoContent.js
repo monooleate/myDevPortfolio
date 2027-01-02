@@ -540,6 +540,7 @@ export const projectPages = {
       ['p', 'stMade1'],
       ['p', 'stMade2'],
       ['p', 'stMade3'],
+      ['p', 'stMade4'],
       ['h2', 'stSimpleTitle'],
       ['p', 'stSimple1'],
       ['p', 'stSimple2'],

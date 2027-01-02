@@ -12,6 +12,7 @@
 export const SPAN = 200000; // years each way: the range of the precession model
 export const EPOCH = 2000; // the year of the catalogue
 export const YEAR = 365.2422; // days from one spring to the next
+export const KNOWN = 3000; // years around year 0 in which real dates are counted, and the planets can be told
 const RAD = Math.PI / 180;
 const TURN = 2 * Math.PI;
 const ARCSEC = RAD / 3600;
@@ -101,17 +102,32 @@ export const tiltOf = (year) => Math.acos(dot(poleOfEquator(year), poleOfEclipti
 // days after the spring equinox, as the Gregorian calendar intends. Nobody knows
 // how the days of a far year will be counted, but its seasons are certain.
 const SUN = 280.46646; // mean longitude of the Sun on 1 January 2000 at noon
+const MONTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+/**
+ * Days from noon on 1 January 2000 (UT) to a day of a year of our calendar;
+ * `day` counts from 1 January 0:00 in a year of 365 days, so 59 is always 1 March.
+ */
+export function daysOf(year, day) {
+  const whole = Math.min(364, Math.max(0, Math.floor(day)));
+  let [month, left] = [0, whole];
+  while (left >= MONTHS[month]) left -= MONTHS[month++];
+  const date = new Date(Date.UTC(2000, month, left + 1));
+  date.setUTCFullYear(year);
+  return (date.getTime() - Date.UTC(2000, 0, 1, 12)) / 86400000 + (day - whole);
+}
 const PER_DAY = 360 / YEAR;
 const USUAL = 280.354; // the same at midnight on 1 January, averaged over the leap years
 
 /**
  * Mean longitude of the Sun from the equinox of date, in radians. `day` counts
- * from 1 January 0:00 UT. `exact` follows the leap years of our own calendar,
- * which is right for today and would only make the sky jump from year to year.
+ * from 1 January 0:00 UT. `exact` follows the leap years of our own calendar:
+ * right for a date in history, but it makes the sky jump from year to year,
+ * and after some thousands of years the calendar leaves the seasons.
  */
 export function sunLongitude(year, day, exact = false) {
-  const start = exact ? SUN + PER_DAY * ((Date.UTC(year, 0, 1) - Date.UTC(2000, 0, 1, 12)) / 86400000) : USUAL;
-  return (((start + PER_DAY * day) % 360 + 360) % 360) * RAD;
+  const degrees = exact ? SUN + PER_DAY * daysOf(year, day) : USUAL + PER_DAY * day;
+  return ((degrees % 360 + 360) % 360) * RAD;
 }
 
 /** How far the sky has turned over the meridian of that longitude: local sidereal time, in radians. */
@@ -147,10 +163,12 @@ export const facing = ([e, n, up]) => [(Math.atan2(e, n) + TURN) % TURN, Math.as
 export function sceneOf({ year, day, east, latitude, az, alt, exact }) {
   const when = year + day / YEAR;
   const tilted = precession(when);
-  const local = horizon(latitude, sidereal(Math.round(year), day, east, exact));
+  const turned = sidereal(Math.round(year), day, east, exact);
+  const local = horizon(latitude, turned);
   const ground = mul(local, tilted); // horizon <- J2000
   const cam = camera(az, alt);
-  return { when, years: when - EPOCH, ground, cam, view: mul(cam, ground), sun: apply(local, sunAt(Math.round(year), day, exact)), pole: tilted.slice(6) };
+  return { when, years: when - EPOCH, ground, cam, view: mul(cam, ground), sun: apply(local, sunAt(Math.round(year), day, exact)), pole: tilted.slice(6),
+    tilted, turned, days: exact ? daysOf(Math.round(year), day) : null };
 }
 
 // ---- the stars ---------------------------------------------------------------

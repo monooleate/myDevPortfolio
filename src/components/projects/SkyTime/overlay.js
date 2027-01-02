@@ -5,6 +5,8 @@ import { FONT } from '../lab/canvas';
 import { constellation, starName } from './names';
 
 const WARM = '#ffd9a0';
+const TINT = { mercury: '#cfc6b8', venus: '#fff4d2', mars: '#ff8c5a', jupiter: '#ffe3b3', saturn: '#f0d48a', uranus: '#a6e9e6', neptune: '#86a8ff' };
+const MOON = 0.00452; // its radius in the sky, in radians
 
 /** Where a direction (J2000) lands: x, y in CSS pixels and the sine of its altitude; null behind the viewer. */
 export function spot({ scene, zoom, w, h }, to) {
@@ -39,6 +41,86 @@ export function starUnder(env, x, y, { limit, solid }) {
     }
   }
   return best;
+}
+
+/** The Sun, the Moon or the planet under the pointer; '' if there is none. */
+export function bodyUnder(env, bodies, x, y, solid) {
+  let best = '';
+  let least = 20;
+  for (const b of bodies) {
+    const at = spot(env, b.to);
+    if (!at || (solid && at[2] < 0)) continue;
+    const off = Math.hypot(at[0] - x, at[1] - y);
+    if (off < least) {
+      least = off;
+      best = b.id;
+    }
+  }
+  return best;
+}
+
+/** The Moon with its lit side turned to the Sun; it is drawn larger than it is, or it would be a dot. */
+function drawMoon(g, env, moon, sun, [x, y]) {
+  const r = Math.max(9, MOON * env.zoom);
+  const near = moon.to.map((v, k) => v + 0.02 * sun.to[k]);
+  const d = Math.hypot(...near);
+  const towards = spot(env, near.map((v) => v / d));
+  const glow = g.createRadialGradient(x, y, r, x, y, r * 3.2);
+  glow.addColorStop(0, `rgba(245, 241, 228, ${0.1 + 0.3 * moon.lit})`);
+  glow.addColorStop(1, 'rgba(245, 241, 228, 0)');
+  g.fillStyle = glow;
+  g.beginPath();
+  g.arc(x, y, r * 3.2, 0, 2 * Math.PI);
+  g.fill();
+  g.save();
+  g.translate(x, y);
+  g.rotate(towards ? Math.atan2(towards[1] - y, towards[0] - x) : 0);
+  g.fillStyle = '#262b3c';
+  g.beginPath();
+  g.arc(0, 0, r, 0, 2 * Math.PI);
+  g.fill();
+  g.fillStyle = '#f5f1e4';
+  g.beginPath();
+  g.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); // the limb on the Sun's side
+  if (moon.lit < 0.5) g.ellipse(0, 0, r * (1 - 2 * moon.lit), r, 0, Math.PI / 2, -Math.PI / 2, true); // a crescent
+  else g.ellipse(0, 0, r * (2 * moon.lit - 1), r, 0, Math.PI / 2, 1.5 * Math.PI, false);
+  g.fill();
+  g.restore();
+  return r;
+}
+
+function drawBodies(g, env, look) {
+  const [sun, moon] = look.bodies;
+  g.font = `600 13px ${FONT}`;
+  g.textAlign = 'left';
+  for (const b of look.bodies) {
+    const at = spot(env, b.to);
+    if (!at || (look.solid && at[2] < -0.005) || at[0] < -20 || at[0] > env.w + 20 || at[1] < -20 || at[1] > env.h + 20) continue;
+    let r = 8;
+    if (b === moon) r = drawMoon(g, env, moon, sun, at);
+    else if (b !== sun) { // the Sun itself is painted with the sky
+      r = Math.min(6.5, 1.7 + 2.6 * 10 ** (-0.17 * b.mag));
+      const glow = g.createRadialGradient(at[0], at[1], 0, at[0], at[1], r * 3);
+      glow.addColorStop(0, `${TINT[b.id]}66`);
+      glow.addColorStop(1, `${TINT[b.id]}00`);
+      g.fillStyle = glow;
+      g.beginPath();
+      g.arc(at[0], at[1], r * 3, 0, 2 * Math.PI);
+      g.fill();
+      g.fillStyle = TINT[b.id];
+      g.beginPath();
+      g.arc(at[0], at[1], r, 0, 2 * Math.PI);
+      g.fill();
+    }
+    if (b.id === look.body) {
+      g.strokeStyle = WARM;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(at[0], at[1], r + 7, 0, 2 * Math.PI);
+      g.stroke();
+    }
+    if (look.names || b.id === look.body) label(g, look.words.bodies[b.id], at[0] + r + 7, at[1] - r - 2, b.id === look.body ? WARM : '#fff1cfee');
+  }
 }
 
 function segments(g, env, figures, years, solid) {
@@ -79,7 +161,8 @@ function label(g, text, x, y, colour) {
 /**
  * @param {CanvasRenderingContext2D} g
  * @param env { scene, zoom, w, h, stars, meta }
- * @param look { lines, names, ghost, solid, pick, con, today, lang, words: { n, e, s, w, north, south }, count, limit, kept }
+ * @param look { lines, names, ghost, solid, pick, con, today, lang, words: { n, e, s, w, north, south, bodies }, count, limit, kept,
+ *   bodies, body } bodies: from solarSystem() or null, body: the id of the chosen one
  *   today: years from 2000 to now; count: how many of the brightest stars get their name, if not fainter than limit;
  *   kept: boxes [left, top, right, bottom] where the page has its own words, no name is written there
  */
@@ -163,6 +246,8 @@ export function drawSky(g, env, look) {
     written.push(at);
     label(g, starName(name, look.lang), at[0] + 9, at[1] - 9, i === look.pick ? WARM : '#ffffffe0');
   }
+
+  if (look.bodies) drawBodies(g, env, look);
 
   if (look.pick >= 0) {
     const at = spot(env, starAt(stars, look.pick, scene.years).to);
